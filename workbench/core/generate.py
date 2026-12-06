@@ -18,6 +18,7 @@ from .config import (artifact_map, artifacts_config, app_config, field_map,
 from .repo import (FIELD_STATUS_LABELS, field_values, get_pp, latest_extraction_run,
                    latest_source)
 from .validate import parse_value
+from .network_survey import field_active
 
 _ENV_CACHE = {}
 
@@ -102,6 +103,11 @@ def build_context(pp_id, product_type):
             'type': f['type'],
             'columns': f.get('columns', []),
         }
+        if not field_active(key, values):
+            data[key] = None
+            display[key] = '不适用（当前条件分支未启用）'
+            detail[key].update(value=None, text=display[key], status='optional_missing',
+                               status_label='不适用', applicable=False)
 
     groups = []
     for g, fs in fields_by_group(product_type):

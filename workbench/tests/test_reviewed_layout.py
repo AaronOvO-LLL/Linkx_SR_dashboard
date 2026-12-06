@@ -55,7 +55,7 @@ class ReviewedLayoutTests(unittest.TestCase):
             with self.subTest(product=product):
                 model = field_config(product)
                 self.assertEqual([s['name'] for s in model['sections']],
-                                 ['项目基础信息','产品交付条件踏勘','相关业务访谈'])
+                                 ['项目基础信息','前期网络踏勘','产品交付条件踏勘','相关业务访谈'])
                 assigned = [k for s in model['sections'] for g in s['groups'] for k in g['fields']]
                 self.assertEqual(assigned, [f['key'] for f in model['fields']])
                 self.assertEqual(len(assigned), len(set(assigned)))
@@ -64,7 +64,7 @@ class ReviewedLayoutTests(unittest.TestCase):
                     r = self.client.get('/p/%s/%s' % (pp['id'], page))
                     self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
                     html = r.get_data(as_text=True)
-                    self.assertEqual(html.count('data-section='), 3)
+                    self.assertEqual(html.count('data-section='), 4)
                     for section in model['sections']:
                         self.assertIn(section['name'], html)
                 stream, _ = survey_export.export_survey(pp)

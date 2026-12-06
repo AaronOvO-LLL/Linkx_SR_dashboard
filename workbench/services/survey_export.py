@@ -111,7 +111,9 @@ def export_survey(pp):
     for group in context['groups']:
         for field in group['fields']:
             value = field['value']
-            if field['type'] == 'table' and (isinstance(value, list) or is_empty(value)):
+            if field.get('applicable') is False:
+                value = field['text']
+            elif field['type'] == 'table' and (isinstance(value, list) or is_empty(value)):
                 value = value or []
                 columns = field['columns']
                 nested = next((c for c in columns if c.get('type') == 'table'), None)

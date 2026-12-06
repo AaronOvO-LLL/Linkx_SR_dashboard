@@ -11,9 +11,9 @@
 
 {% include '_input_modes.html' %}
 
-<div class="flash ok">标有「项目共享」的字段（项目基本情况、物业信息、决策人、甲方对接人）在同一项目的各管家之间共享。修改后自动保存，其他管家刷新页面即可看到。上线时间、预算、特殊要求由各管家独立填写；各管家的必填要求分别校验。</div>
+<div class="flash ok">标有「项目共享」的字段（项目基本情况、物业信息、决策人、甲方对接人、前期网络踏勘）在同一项目的各管家之间共享。修改后自动保存，其他管家刷新页面即可看到。上线时间、预算、特殊要求由各管家独立填写；各管家的必填要求分别校验。</div>
 
-<nav class="survey-navigation" aria-label="调研三大部分">
+<nav class="survey-navigation" aria-label="调研填报部分">
 {% for section in sections %}<a class="btn ghost sm" href="#section-{{ section.key }}">{{ loop.index }}. {{ section.name }}</a>{% endfor %}
 </nav>
 
@@ -53,7 +53,7 @@
 {% set hierarchy.section = g.def.section_key %}
 <h2 class="survey-section" id="section-{{ g.def.section_key }}" data-section="{{ g.def.section_key }}">{{ g.def.section_number }}. {{ g.def.section_name }}</h2>
 {% endif %}
-<div class="grp">
+<div class="grp{% if g.def.key == 'network_survey' %} network-survey{% endif %}">
   <div class="grp-head">
     <h3 class="nm">{% if g.def.number %}{{ g.def.number }} {% endif %}{{ g.def.name }}</h3>
     <span class="tag">{{ g['items']|length }} 项</span>
@@ -70,7 +70,7 @@
     {% set st = row.status if row else ('required_missing' if f.required else 'optional_missing') %}
     {% set val = row.value_json if row else '""' %}
     <div {% if f.key == 'sdk_device_compatible' %}data-sdk-condition style="display:none"{% endif %} class="fld-row {{ 'miss' if st=='required_missing' else ('confirm' if st=='pending_confirm' else '') }}"
-         data-status="{{ st }}" data-filled="{{ '1' if row and row.value_json not in ('""','[]','{}','null') else '0' }}">
+         {% if f.key.startswith('net_') %}id="field-{{ f.key }}"{% endif %} data-status="{{ st }}" data-filled="{{ '1' if row and row.value_json not in ('""','[]','{}','null') else '0' }}">
       <div class="fld-head">
         <span class="lb">{{ f.label }}</span>
         {% if f.value_scope == 'project' %}<span class="tag blue">项目共享</span>{% endif %}
@@ -251,6 +251,8 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='room-editor.js') }}"></script>
 <script src="{{ url_for('static', filename='card-editor.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='network-survey.css') }}">
+<script src="{{ url_for('static', filename='network-survey.js') }}"></script>
 <script>
 var SAVE_URL = "{{ url_for('save_field', pp_id=pp.id) }}";
 </script>

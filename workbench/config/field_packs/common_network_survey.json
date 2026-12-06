@@ -1,0 +1,515 @@
+{
+  "pack": "common_network_survey",
+  "name": "前期网络踏勘",
+  "scope": "common",
+  "value_scope": "project",
+  "desc": "经确认的网络踏勘 v2；所有管家共用项目答案，现场人工核实。",
+  "groups": [
+    {
+      "key": "network_survey",
+      "name": "网络接入与视频条件",
+      "order": 1
+    }
+  ],
+  "fields": [
+    {
+      "key": "net_engineer",
+      "label": "现场网络工程师 / 弱电工程师姓名",
+      "group": "network_survey",
+      "type": "text",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      }
+    },
+    {
+      "key": "net_phone",
+      "label": "联系方式",
+      "group": "network_survey",
+      "type": "text",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      }
+    },
+    {
+      "key": "net_mode",
+      "label": "部署形式",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "常规部署（通外网）"
+        },
+        {
+          "value": "一体机部署（纯内网）"
+        }
+      ]
+    },
+    {
+      "key": "net_location",
+      "label": "灵石服务器部署位置",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "消控室"
+        },
+        {
+          "value": "网络机房"
+        },
+        {
+          "value": "其他位置"
+        },
+        {
+          "value": "风险位置（岗亭、老旧杂乱机房等）"
+        }
+      ]
+    },
+    {
+      "key": "net_internet",
+      "label": "项目是否接入外网",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "部署位置已有可用外网网口"
+        },
+        {
+          "value": "现场有外网，但部署位置没有（需重新拉线）"
+        },
+        {
+          "value": "现场无外网，需新装宽带"
+        },
+        {
+          "value": "有外网但明确不允许使用"
+        },
+        {
+          "value": "其他"
+        }
+      ]
+    },
+    {
+      "key": "net_internet_other",
+      "label": "其他外网接入情况",
+      "group": "network_survey",
+      "type": "text",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      }
+    },
+    {
+      "key": "net_terminal",
+      "label": "消控室 / 监控室是否已有可用终端电脑",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "如何判断：现场开机登录一次，看能否打开网页、能否 ping 通灵石服务器规划 IP。",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "有，可上外网"
+        },
+        {
+          "value": "有，仅内网"
+        },
+        {
+          "value": "只有老旧电脑（不建议用）"
+        },
+        {
+          "value": "没有"
+        }
+      ]
+    },
+    {
+      "key": "net_smart_distance",
+      "label": "智能化网络交换机距离（米）",
+      "group": "network_survey",
+      "type": "number",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "validate": {
+        "min": 0,
+        "message": "智能化网络交换机距离（米）须为非负数字"
+      },
+      "unit": "米"
+    },
+    {
+      "key": "net_smart_connected",
+      "label": "智能化网络交换机是否通网",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_smart_route",
+      "label": "智能化网络交换机是否有完整路由",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_smart_floor",
+      "label": "智能化网络交换机是否要跨层布线",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_wan_distance",
+      "label": "外网交换机距离（米）",
+      "group": "network_survey",
+      "type": "number",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "validate": {
+        "min": 0,
+        "message": "外网交换机距离（米）须为非负数字"
+      },
+      "unit": "米"
+    },
+    {
+      "key": "net_wan_connected",
+      "label": "外网交换机是否通网",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_wan_route",
+      "label": "外网交换机是否有完整路由",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_wan_floor",
+      "label": "外网交换机是否要跨层布线",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_pc_distance",
+      "label": "终端电脑距离（米）",
+      "group": "network_survey",
+      "type": "number",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "validate": {
+        "min": 0,
+        "message": "终端电脑距离（米）须为非负数字"
+      },
+      "unit": "米"
+    },
+    {
+      "key": "net_pc_connected",
+      "label": "终端电脑是否通网",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_pc_route",
+      "label": "终端电脑是否有完整路由",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_pc_floor",
+      "label": "终端电脑是否要跨层布线",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "是"
+        },
+        {
+          "value": "否"
+        }
+      ]
+    },
+    {
+      "key": "net_restrictions",
+      "label": "是否存在以下网络限制",
+      "group": "network_survey",
+      "type": "multiselect",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "内网属于受控网络"
+        },
+        {
+          "value": "不允许使用外网 / 外网使用需审批"
+        },
+        {
+          "value": "存在防火墙 / 上网行为管理 / 白名单"
+        },
+        {
+          "value": "存在带宽限流、限速策略"
+        }
+      ]
+    },
+    {
+      "key": "net_restriction_details",
+      "label": "网络限制具体内容",
+      "group": "network_survey",
+      "type": "textarea",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      }
+    },
+    {
+      "key": "net_scope",
+      "label": "视频接入范围",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "已明确点位清单 / 路数"
+        },
+        {
+          "value": "只口头说了大致范围"
+        },
+        {
+          "value": "未明确"
+        }
+      ]
+    },
+    {
+      "key": "net_channels",
+      "label": "本次接入（路）",
+      "group": "network_survey",
+      "type": "number",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "validate": {
+        "min": 0,
+        "integer": true,
+        "message": "本次接入（路）须为非负整数"
+      },
+      "unit": "路"
+    },
+    {
+      "key": "net_nvrs",
+      "label": "涉及 NVR（台）",
+      "group": "network_survey",
+      "type": "number",
+      "required": false,
+      "help": "",
+      "extract": {
+        "mode": "manual"
+      },
+      "validate": {
+        "min": 0,
+        "integer": true,
+        "message": "涉及 NVR（台）须为非负整数"
+      },
+      "unit": "台"
+    },
+    {
+      "key": "net_expansion",
+      "label": "后续是否扩容",
+      "group": "network_survey",
+      "type": "text",
+      "required": false,
+      "help": "请写明是否扩容及预计范围。视频接入范围未限定，后期增加其他网段会造成交付困难。",
+      "extract": {
+        "mode": "manual"
+      }
+    },
+    {
+      "key": "net_segments",
+      "label": "视频网络是否多网段",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "如何判断：查看 NVR / 摄像头 IP 段，或在管理电脑上逐个 ping 不同网段摄像头。监控若多轮建设且厂商不同，很可能存在多网段。多网段不互通时需确认甲方配置责任方；缺少专业网络人员时，应提前联系交付规划备选方案，不能留给现场调试。",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "单一网段"
+        },
+        {
+          "value": "多网段且互通"
+        },
+        {
+          "value": "多网段且不互通"
+        },
+        {
+          "value": "未知"
+        }
+      ]
+    },
+    {
+      "key": "net_final",
+      "label": "K1 是否具备进场调试条件",
+      "group": "network_survey",
+      "type": "select",
+      "required": false,
+      "help": "否决项：无外网且无开通计划 / 不允许接入 / 跨网段不通且无责任方 / 无机柜位置。纯内网一体机不以无外网作为否决项。",
+      "extract": {
+        "mode": "manual"
+      },
+      "options": [
+        {
+          "value": "绿：全部条件具备，可按计划进场"
+        },
+        {
+          "value": "黄：有 1–3 项待甲方完成，或者资料不齐全，需约定完成时间后进场"
+        },
+        {
+          "value": "红：存在否决项，暂停排期"
+        }
+      ]
+    }
+  ]
+}

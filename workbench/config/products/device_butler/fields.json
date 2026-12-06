@@ -1,5 +1,5 @@
 {
-  "template_version": "0.5.0",
+  "template_version": "0.5.1",
   "product_type": "device_butler",
   "note": "来源：《设备管家Demo需求文档.md》第 7 章。复用 common 字段包，产品差异全部落在 device_survey 包的表格字段与同目录 rules.json。决策地图和特殊要求作为选填公共配置接入。传感器类型与传感器数量是规则引擎的派生结果，不作为用户输入字段存储（需求 7.2）。 2026-11-05按人工审核稿同步三大部分及字段变更。",
   "packs": [
@@ -8,7 +8,8 @@
     "common_property",
     "device_survey",
     "common_decision",
-    "common_requirements"
+    "common_requirements",
+    "common_network_survey"
   ],
   "group_order": [
     "basic",
@@ -16,7 +17,8 @@
     "property",
     "device_survey",
     "decision",
-    "special"
+    "special",
+    "network_survey"
   ],
   "overrides": {
     "contract_years": {
@@ -274,6 +276,45 @@
             "compliance",
             "highlights",
             "procurement"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pre_network",
+      "name": "前期网络踏勘",
+      "groups": [
+        {
+          "key": "network_survey",
+          "name": "网络接入与视频条件",
+          "fields": [
+            "net_engineer",
+            "net_phone",
+            "net_mode",
+            "net_location",
+            "net_internet",
+            "net_internet_other",
+            "net_terminal",
+            "net_smart_distance",
+            "net_smart_connected",
+            "net_smart_route",
+            "net_smart_floor",
+            "net_wan_distance",
+            "net_wan_connected",
+            "net_wan_route",
+            "net_wan_floor",
+            "net_pc_distance",
+            "net_pc_connected",
+            "net_pc_route",
+            "net_pc_floor",
+            "net_restrictions",
+            "net_restriction_details",
+            "net_scope",
+            "net_channels",
+            "net_nvrs",
+            "net_expansion",
+            "net_segments",
+            "net_final"
           ]
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "template_version": "0.7.0",
+  "template_version": "0.7.1",
   "product_type": "fire_butler",
   "note": "2026-10-27按用户确认的消防管家-踏勘字段-20261023.xlsx更新。套餐单选；满12年及以上须提供对应主机维保维修记录；恒益与卫士报价独立记录；旧主机字段保留原编码并要求重新确认。 2026-11-05按人工审核稿同步三大部分及字段变更。",
   "packs": [
@@ -8,7 +8,8 @@
     "common_property",
     "fire_survey",
     "common_decision",
-    "common_requirements"
+    "common_requirements",
+    "common_network_survey"
   ],
   "group_order": [
     "basic",
@@ -18,7 +19,8 @@
     "fire_maintenance",
     "fire_cost",
     "decision",
-    "special"
+    "special",
+    "network_survey"
   ],
   "overrides": {
     "build_type": {
@@ -383,6 +385,45 @@
             "compliance",
             "highlights",
             "procurement"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pre_network",
+      "name": "前期网络踏勘",
+      "groups": [
+        {
+          "key": "network_survey",
+          "name": "网络接入与视频条件",
+          "fields": [
+            "net_engineer",
+            "net_phone",
+            "net_mode",
+            "net_location",
+            "net_internet",
+            "net_internet_other",
+            "net_terminal",
+            "net_smart_distance",
+            "net_smart_connected",
+            "net_smart_route",
+            "net_smart_floor",
+            "net_wan_distance",
+            "net_wan_connected",
+            "net_wan_route",
+            "net_wan_floor",
+            "net_pc_distance",
+            "net_pc_connected",
+            "net_pc_route",
+            "net_pc_floor",
+            "net_restrictions",
+            "net_restriction_details",
+            "net_scope",
+            "net_channels",
+            "net_nvrs",
+            "net_expansion",
+            "net_segments",
+            "net_final"
           ]
         }
       ]

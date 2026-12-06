@@ -13,6 +13,7 @@ from .config import field_map, product_config
 from .repo import field_values, shared_field_conflicts
 from .choices import other_detail_error
 from .field_conditions import age_entries, required_now, needs_reconfirmation
+from .network_survey import field_active
 
 
 def parse_value(value_json):
@@ -51,6 +52,8 @@ def validate_fields(pp_id, product_type):
     get = lambda k: parse_value(values[k]['value_json']) if k in values else None
 
     for key, f in fmap.items():
+        if not field_active(key, values):
+            continue
         if needs_reconfirmation(values.get(key), f):
             issues.append({'level': 'error', 'field': key,
                            'message': '【%s】要求已更新，历史答案已保留，请按新要求重新保存确认。' % f['label']})
