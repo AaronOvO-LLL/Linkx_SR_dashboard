@@ -561,8 +561,8 @@ def _aggregate_station_only(text):
     return bool(aggregate and not separate)
 
 
-def _run_rule_engine(text, product_type, protected_keys):
-    cfg = field_config(product_type)
+def _run_rule_engine(text, product_type, protected_keys, model=None):
+    cfg = model if model is not None else field_config(product_type)
     sentences = split_sentences(text)
     result, hit_fields = {}, 0
 
@@ -677,7 +677,7 @@ def _normalize_llm_value(field, value):
     return value
 
 
-def _run_llm_engine(text, product_type, protected_keys):
+def _run_llm_engine(text, product_type, protected_keys, field_model=None):
     cfg = app_config()['extraction']['providers']['llm']
     base_url = (read_env(cfg.get('base_url_env') or '', cfg.get('base_url') or '')).rstrip('/')
     model = read_env(cfg.get('model_env') or '', cfg.get('model') or '')
@@ -685,7 +685,7 @@ def _run_llm_engine(text, product_type, protected_keys):
     if not (base_url and model and api_key):
         raise ExtractionError('LLM provider 未配置完整（base_url / model / API Key）')
 
-    fields = field_config(product_type)['fields']
+    fields = (field_model if field_model is not None else field_config(product_type))['fields']
     schema = []
     for f in fields:
         if f['type'] == 'attachment' or f.get('extract', {}).get('mode') == 'manual':
@@ -785,11 +785,11 @@ def _run_llm_engine(text, product_type, protected_keys):
 
 # ------------------------------------------------------------------ 对外入口
 
-def relevance_check(text, product_type):
+def relevance_check(text, product_type, model=None):
     """判断文字稿与当前产品是否相关，避免无意义解析。"""
     cfg = app_config()['extraction']
     hits = 0
-    for f in field_config(product_type)['fields']:
+    for f in (model if model is not None else field_config(product_type))['fields']:
         spec = f.get('extract') or {}
         kws = list(spec.get('keywords') or [])
         if spec.get('mode') in ('enum', 'list'):
@@ -799,7 +799,7 @@ def relevance_check(text, product_type):
     return hits >= cfg.get('relevance_min_keyword_hits', 2), hits
 
 
-def run_extraction(text, product_type, protected_keys=None, provider=None):
+def run_extraction(text, product_type, protected_keys=None, provider=None, model=None):
     """执行一次提取，返回 (result_dict, stats)。受保护字段不覆盖。"""
     protected_keys = set(protected_keys or [])
     cfg = app_config()['extraction']
@@ -813,16 +813,16 @@ def run_extraction(text, product_type, protected_keys=None, provider=None):
         raise ExtractionError('文字稿超过 %d 字上限，请拆分后录入。'
                               % cfg.get('max_transcript_chars', 50000))
 
-    ok, hits = relevance_check(text, product_type)
+    ok, hits = relevance_check(text, product_type, model)
     if not ok:
         raise ExtractionError(
             '文字稿内容与「%s」业务关联度过低（仅命中 %d 个字段线索）。'
             '请确认粘贴的是该产品调研相关的访谈内容。' % (product_config(product_type)['name'], hits))
 
     if provider == 'llm':
-        result, hit_fields = _run_llm_engine(text, product_type, protected_keys)
+        result, hit_fields = _run_llm_engine(text, product_type, protected_keys, model)
     else:
-        result, hit_fields = _run_rule_engine(text, product_type, protected_keys)
+        result, hit_fields = _run_rule_engine(text, product_type, protected_keys, model)
 
     stats = {'provider': provider, 'hit_fields': hit_fields, 'relevance_hits': hits,
              'protected_skipped': len(protected_keys), 'total_fields': len(result)}

@@ -20,6 +20,7 @@
     <button class="nav-toggle" type="button" aria-controls="mainNav" aria-expanded="false" hidden>菜单</button>
     <nav class="topnav" id="mainNav" aria-label="主导航">
       <a href="{{ url_for('projects') }}">项目中心</a>
+      {% if user and user.role == 'admin' %}<a href="{{ url_for('admin_products') }}">产品与字段</a>{% endif %}
       <a href="{{ url_for('docs') }}">使用说明</a>
       <a href="{{ url_for('change_password') }}">修改密码</a>
       {% if user and user.role in ('admin', 'dept_admin') %}<a href="{{ url_for('admin_users') }}">用户管理</a>{% endif %}

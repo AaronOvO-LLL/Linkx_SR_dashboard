@@ -74,7 +74,7 @@ class EnergyButlerTests(unittest.TestCase):
             row['equipment'] = {'冷水主机': '制冷主机', '冷冻水泵': '冷冻泵'}.get(row['equipment'], row['equipment'])
         self.fill()
         self.assertTrue(validate(self.pp['id'], 'energy_butler')[0])
-        self.assertEqual([g['section_key'] for g, _ in fields_by_group('energy_butler')], ['project']*5 + ['delivery']*2 + ['interview']*5)
+        self.assertEqual([g['section_key'] for g, _ in fields_by_group('energy_butler')], ['project']*5 + ['pre_network'] + ['delivery']*2 + ['interview']*5)
         for page in ['review', 'preview']:
             res = self.client.get(self.url+'/'+page)
             self.assertEqual(res.status_code, 200)

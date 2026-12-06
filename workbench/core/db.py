@@ -161,6 +161,27 @@ CREATE TABLE IF NOT EXISTS export_packages (
     created_at          TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ep_pp ON export_packages(project_product_id);
+
+CREATE TABLE IF NOT EXISTS product_catalog (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    draft_json TEXT NOT NULL,
+    published_json TEXT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 0,
+    release INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS product_catalog_history (
+    release INTEGER PRIMARY KEY,
+    catalog_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    created_by TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS project_field_templates (
+    project_product_id TEXT PRIMARY KEY,
+    model_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 

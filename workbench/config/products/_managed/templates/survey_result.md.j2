@@ -1,0 +1,18 @@
+# {{ project.name }} · {{ product.name }} 踏勘结果
+
+字段模板：{{ meta.field_template_version }} · 生成时间：{{ meta.generated_at }}
+
+{% set hierarchy = namespace(section=none) %}
+{% for g in groups %}
+{% if hierarchy.section != g.section_key %}
+{% set hierarchy.section = g.section_key %}
+## {{ g.section_name }}
+{% endif %}
+### {{ g.name }}
+
+| 字段 | 内容 | 状态 |
+|---|---|---|
+{% for f in g.fields %}
+| {{ f.label }} | {{ (f.text | replace('\n', ' ') | replace('|', '/')) or '（未填写）' }} | {{ f.status_label }} |
+{% endfor %}
+{% endfor %}

@@ -19,7 +19,7 @@ class AttachmentError(ValueError):
 
 def _field(pp, key):
     require_capability(pp['product_type'], 'field_attachments')
-    field = field_map(pp['product_type']).get(key)
+    field = field_map(pp).get(key)
     if not field or field['type'] != 'attachment':
         raise AttachmentError('该字段不支持附件。')
     return field
@@ -41,7 +41,7 @@ def _path(pp, key, item):
 def _store(pp, project, key, items):
     repo.upsert_field_value(pp['id'], key, json.dumps(items, ensure_ascii=False),
                            'confirmed' if items else 'optional_missing', None, '', 'human',
-                           field_config(pp['product_type'])['template_version'], 1)
+                           field_config(pp)['template_version'], 1)
     repo.touch_project(project['id'])
 
 

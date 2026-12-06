@@ -74,7 +74,7 @@ def build_context(pp_id, product_type):
     """构造模板渲染上下文：所有业务数据都在这里解析好，模板只负责表达。"""
     pp = get_pp(pp_id)
     project = repo.get_project(pp['project_id'])
-    fmap = field_map(product_type)
+    fmap = field_map(pp)
     values = field_values(pp_id)
     src = latest_source(pp_id)
     run = latest_extraction_run(pp_id)
@@ -110,7 +110,7 @@ def build_context(pp_id, product_type):
                                status_label='不适用', applicable=False)
 
     groups = []
-    for g, fs in fields_by_group(product_type):
+    for g, fs in fields_by_group(pp):
         groups.append({
             **g,
             'desc': g.get('desc', ''),
@@ -119,7 +119,7 @@ def build_context(pp_id, product_type):
 
     legacy = repo.legacy_fields(pp_id, product_type)
 
-    cfg_ver = product_config(product_type)['version']
+    cfg_ver = pp['product_version']
     return {
         'project': dict(project) if project else {},
         'product': product_config(product_type),
@@ -129,7 +129,7 @@ def build_context(pp_id, product_type):
         'display': display,
         'detail': detail,
         'legacy_fields': legacy,
-        'sections': field_config(product_type).get('sections', []),
+        'sections': field_config(pp).get('sections', []),
         # 规则库派生的结果集（如设备管家的传感器配置清单）。每次构造上下文都按
         # 当下录入重算、不落库，避免「改了数量但清单还是旧的」这类陈旧派生数据。
         'datasets': rules.compute_all(product_type, data),
@@ -137,7 +137,7 @@ def build_context(pp_id, product_type):
             'generated_at': datetime.now().strftime('%Y-%m-%d %H:%M'),
             'product_version': cfg_ver,
             'template_version': artifacts_config(product_type)['template_version'],
-            'field_template_version': field_config(product_type)['template_version'],
+            'field_template_version': field_config(pp)['template_version'],
             'rules_version': rules.rules_version(product_type),
             'extraction_provider': (run['provider'] if run else '-'),
             'source_chars': (src['char_count'] if src else 0),
@@ -278,7 +278,7 @@ def render_artifact(pp_id, product_type, artifact_key):
     ctx = build_context(pp_id, product_type)
     if adef.get('renderer'):
         from .renderers import RENDERERS
-        return RENDERERS[adef['renderer']](adef, ctx, field_map(product_type), artifact_output_dir(pp_id, artifact_key))
+        return RENDERERS[adef['renderer']](adef, ctx, field_map(get_pp(pp_id)), artifact_output_dir(pp_id, artifact_key))
     env = _env_for(product_type)
     tpl = env.get_template(adef['template'])
     md = tpl.render(**ctx)

@@ -58,7 +58,8 @@ class AssetButlerTests(unittest.TestCase):
             self.assertEqual(self.save(key, value).status_code, 200)
 
     def test_source_contract_and_initial_time(self):
-        self.assertEqual(len(self.fmap), 18)
+        # 前期网络踏勘为跨产品公共配置；本断言只检查资产原有业务字段。
+        self.assertEqual(len([f for f in self.fmap.values() if f['group'] != 'network_survey']), 18)
         required = {k for k, f in self.fmap.items() if f.get('required')}
         self.assertEqual(required, {'asset_customer_name',
             'asset_customer_city', 'asset_types', 'tenant_scale', 'asset_pain_points',

@@ -232,7 +232,7 @@
       if (roomHint) { roomHint.textContent = '请检查设备房填写内容'; roomHint.classList.add('on'); }
       return Promise.resolve();
     }
-    if (el.hasAttribute('data-require-other-detail') && value.includes('其他')) {
+    if (el.hasAttribute('data-require-other-detail') && Array.isArray(value) && value.includes('其他')) {
       var allowed = Array.from(el.querySelectorAll('input[type=checkbox]')).map(function (input) { return input.value; });
       if (!value.some(function (v) { return v.trim() && !allowed.includes(v.trim()); })) {
         dirtyFields.add(el);

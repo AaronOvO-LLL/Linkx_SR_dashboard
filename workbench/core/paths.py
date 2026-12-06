@@ -21,4 +21,7 @@ def product_dir(product_type):
 
 
 def artifact_template_dir(product_type):
+    from .config import product_config
+    if product_config(product_type).get('managed'):
+        return os.path.join(PRODUCTS_DIR, '_managed', 'templates')
     return os.path.join(product_dir(product_type), 'templates')
