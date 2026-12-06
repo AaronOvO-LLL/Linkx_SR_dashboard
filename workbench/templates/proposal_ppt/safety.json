@@ -1,0 +1,587 @@
+{
+  "templateVersion": "1.4.1",
+  "templateFile": "safety.pptx",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "unit": "px"
+  },
+  "keyLookup": {
+    "slideNotesPrefix": "PPT_TEMPLATE_V1",
+    "slideKeyObjectPrefix": "tpl.meta.",
+    "placeholderShapePrefix": "field.",
+    "tokenSyntax": "{{key}}",
+    "insertSyntax": "[[INSERT:key]]",
+    "slideKeyAttribute": "p:cSld/@name"
+  },
+  "skeleton": [
+    {
+      "slide": "cover"
+    },
+    {
+      "slide": "project"
+    },
+    {
+      "slide": "project.smart_status"
+    },
+    {
+      "slide": "architecture"
+    },
+    {
+      "insert": "project_addons"
+    },
+    {
+      "insert": "products",
+      "groupBy": "product",
+      "sortBy": "scope.products"
+    },
+    {
+      "slide": "delivery"
+    },
+    {
+      "slide": "close"
+    }
+  ],
+  "output": {
+    "removeShapePrefixes": [
+      "tpl.meta."
+    ],
+    "removeTemplateNotes": true,
+    "removeAnchorSlides": true,
+    "omitUnselectedModules": true,
+    "failIfUnresolvedTokens": true
+  },
+  "selection": {
+    "scopeProductOrder": "与 scope.scenes 中场景顺序一致",
+    "sceneNumbering": "从 1 开始连续编号",
+    "derivedCollections": {
+      "scope.architecture_options": {
+        "add": [
+          {
+            "when": {
+              "flag": "scope.options.cockpit",
+              "equals": true
+            },
+            "item": "园区综合运营驾驶舱"
+          }
+        ]
+      },
+      "delivery.items": {
+        "useConfirmedScope": true,
+        "includeSelectedProducts": true,
+        "includeSelectedOptions": true
+      }
+    },
+    "inputAlgorithmIdMap": {
+      "周界入侵": "perimeter_intrusion",
+      "机动车违停": "illegal_parking_motor"
+    }
+  },
+  "slides": [
+    {
+      "id": "guide",
+      "type": "guide",
+      "export": false
+    },
+    {
+      "id": "cover",
+      "type": "fixed",
+      "fields": {
+        "project.name": {
+          "required": true,
+          "maxChars": 40
+        },
+        "proposal.date": {
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "project",
+      "type": "fixed",
+      "fields": {
+        "project.name": {
+          "required": true
+        },
+        "project.business_type": {
+          "empty": "待确认"
+        },
+        "project.address": {
+          "empty": "待确认"
+        },
+        "project.building_area_display": {
+          "empty": "待确认"
+        },
+        "project.basic_summary": {
+          "maxChars": 110,
+          "empty": "待确认"
+        }
+      },
+      "assets": {
+        "project.site_plan": {
+          "empty": "remove",
+          "shape": "asset.project.site_plan"
+        }
+      },
+      "source": "总体类型页面.pptx / 4",
+      "contentRule": "仅项目基础事实，不包含需求与建设目标。"
+    },
+    {
+      "id": "project.smart_status",
+      "type": "fixed",
+      "title": "项目分析 | 智慧化建设现状",
+      "fields": {
+        "systems.monitor.current": {
+          "empty": "待确认"
+        },
+        "systems.monitor.issues": {
+          "empty": "待确认"
+        },
+        "systems.hvac.current": {
+          "empty": "待确认"
+        },
+        "systems.hvac.issues": {
+          "empty": "待确认"
+        },
+        "systems.lighting.current": {
+          "empty": "待确认"
+        },
+        "systems.lighting.issues": {
+          "empty": "待确认"
+        },
+        "systems.access.current": {
+          "empty": "待确认"
+        },
+        "systems.access.issues": {
+          "empty": "待确认"
+        },
+        "systems.parking.current": {
+          "empty": "待确认"
+        },
+        "systems.parking.issues": {
+          "empty": "待确认"
+        },
+        "systems.patrol.current": {
+          "empty": "待确认"
+        },
+        "systems.patrol.issues": {
+          "empty": "待确认"
+        },
+        "systems.fire_alarm.current": {
+          "empty": "待确认"
+        },
+        "systems.fire_alarm.issues": {
+          "empty": "待确认"
+        },
+        "systems.bas.current": {
+          "empty": "待确认"
+        },
+        "systems.bas.issues": {
+          "empty": "待确认"
+        },
+        "systems.property.current": {
+          "empty": "待确认"
+        },
+        "systems.property.issues": {
+          "empty": "待确认"
+        },
+        "systems.integration.current": {
+          "empty": "待确认"
+        },
+        "systems.integration.issues": {
+          "empty": "待确认"
+        },
+        "systems.metering.current": {
+          "empty": "待确认"
+        },
+        "systems.metering.issues": {
+          "empty": "待确认"
+        }
+      },
+      "nativeEditableTable": true,
+      "tableColumns": [
+        "智能化系统",
+        "系统现状",
+        "主要问题"
+      ],
+      "source": "用户提供的智慧化整体情况及问题参考截图",
+      "contentRule": "由本项目已核对的系统现状填充；示例页采用参考项目内容并标注来源。"
+    },
+    {
+      "id": "architecture",
+      "type": "fixed",
+      "source": "总体类型页面.pptx / 6–7",
+      "fields": {
+        "architecture.summary": {
+          "maxChars": 65
+        },
+        "scope.scene_count": {
+          "derive": "count(scope.scenes)"
+        }
+      },
+      "nativeSource": "总体类型页面.pptx / 6",
+      "dynamicRule": "保留原分层架构；按推荐范围增减场景块和可选项。示例为安全＋消防＋驾驶舱。新增产品沿原场景区布局插入。"
+    },
+    {
+      "id": "project_addons",
+      "type": "anchor",
+      "export": false,
+      "marker": "[[INSERT:project_addons]]"
+    },
+    {
+      "id": "products",
+      "type": "anchor",
+      "export": false,
+      "marker": "[[INSERT:products]]"
+    },
+    {
+      "id": "delivery",
+      "type": "fixed",
+      "source": "总体类型页面.pptx / 9",
+      "repeatRows": [
+        {
+          "key": "delivery.items",
+          "table": 1,
+          "seedRow": 2,
+          "fields": [
+            "delivery.item",
+            "delivery.description",
+            "delivery.owner"
+          ],
+          "maxRowsPerPage": 4,
+          "overflow": "continueSlide"
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "type": "fixed"
+    },
+    {
+      "id": "cockpit.overview",
+      "type": "module",
+      "slot": "project_addons",
+      "order": 10,
+      "when": {
+        "flag": "scope.options.cockpit",
+        "equals": true
+      },
+      "source": "总体类型页面.pptx / 6，截图为界面示意",
+      "fields": {},
+      "standardPageStatus": "标准页已接入",
+      "nativeSource": "a.pptx / 1",
+      "mediaPolicy": {
+        "preserveOriginalBytes": true,
+        "format": "GIF",
+        "frames": 169,
+        "durationMs": 11830,
+        "sha256": "2121b398a827eb0d3986a46a0d54ec1a25c90710f16228d32d59922d0229a6b0"
+      }
+    },
+    {
+      "id": "security.overview",
+      "type": "module",
+      "slot": "products",
+      "order": 10,
+      "product": "safety_butler",
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "source": "安全管家模板.pptx / 9–10",
+      "nativeSource": "安全管家模板.pptx / 9"
+    },
+    {
+      "id": "security.workflow",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 11,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "title": "安全管家 | 典型工作流程",
+      "nativeEditableDiagram": true,
+      "source": "用户提供的安全管家工作流程参考截图",
+      "process": [
+        "AI巡检发现",
+        "告警条件判断",
+        "平台推送告警",
+        "调度派单",
+        "接单与现场处置",
+        "AI核验",
+        "事件关闭",
+        "存档查询评价"
+      ],
+      "branches": {
+        "未满足告警条件": "继续巡检",
+        "核验未通过": "返回现场补充处理"
+      },
+      "exampleTargets": {
+        "acceptMinutes": 5,
+        "handleMinutes": 30,
+        "requireProjectConfirmation": true
+      }
+    },
+    {
+      "id": "security.patrol",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 12,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "nativeSource": "安全管家模板.pptx / 17"
+    },
+    {
+      "id": "security.dispatch",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 14,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "nativeSource": "安全管家模板.pptx / 15"
+    },
+    {
+      "id": "security.verification",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 16,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "nativeSource": "安全管家模板.pptx / 16"
+    },
+    {
+      "id": "security.video",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 18,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "nativeSource": "安全管家模板.pptx / 19"
+    },
+    {
+      "id": "security.plan",
+      "type": "module",
+      "slot": "products",
+      "order": 20,
+      "product": "safety_butler",
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "source": "安全管家模板.pptx / 11",
+      "fields": {
+        "security.current_summary": {
+          "empty": "待确认",
+          "maxChars": 90
+        },
+        "security.plan_summary": {
+          "empty": "待确认",
+          "maxChars": 90
+        }
+      },
+      "repeatRows": [
+        {
+          "key": "security.confirmed_locations",
+          "table": 1,
+          "seedRow": 2,
+          "fields": [
+            "location.name",
+            "location.algorithms",
+            "location.schedule"
+          ],
+          "maxRowsPerPage": 4,
+          "overflow": "continueSlide",
+          "empty": "showPending"
+        }
+      ],
+      "contentRule": "本页为总览；随后按重点位置逐页展开。"
+    },
+    {
+      "id": "security.location",
+      "type": "module",
+      "slot": "products",
+      "product": "safety_butler",
+      "order": 30,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "safety_butler"
+        }
+      },
+      "repeatSlides": {
+        "collection": "security.confirmed_locations",
+        "key": "location.id",
+        "onePerItem": true,
+        "empty": "omit"
+      },
+      "fields": {
+        "location.name": {
+          "empty": "待确认"
+        },
+        "location.description": {
+          "empty": "待确认"
+        },
+        "location.pain_points": {
+          "empty": "待确认"
+        },
+        "location.actions": {
+          "empty": "待确认"
+        },
+        "location.algorithms": {
+          "empty": "待确认"
+        }
+      },
+      "assets": {
+        "location.demo_images": {
+          "source": "算法演示素材库",
+          "fit": "contain",
+          "repeatAcrossLocations": true,
+          "empty": "showPending"
+        }
+      },
+      "title": "安全管家 | 重点位置 · {{location.name}}"
+    },
+    {
+      "id": "fire.overview",
+      "type": "module",
+      "slot": "products",
+      "order": 10,
+      "product": "fire_butler",
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "source": "消防管家模板.pptx / 5，7，9，12",
+      "nativeSource": "消防管家模板.pptx / 5"
+    },
+    {
+      "id": "fire.linkage",
+      "type": "module",
+      "slot": "products",
+      "product": "fire_butler",
+      "order": 15,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "nativeSource": "消防管家模板.pptx / 7"
+    },
+    {
+      "id": "fire.equipment",
+      "type": "module",
+      "slot": "products",
+      "order": 20,
+      "product": "fire_butler",
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "source": "消防管家模板.pptx / 8",
+      "nativeSource": "消防管家模板.pptx / 8"
+    },
+    {
+      "id": "fire.events",
+      "type": "module",
+      "slot": "products",
+      "product": "fire_butler",
+      "order": 25,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "nativeSource": "消防管家模板.pptx / 9"
+    },
+    {
+      "id": "fire.remote_control",
+      "type": "module",
+      "slot": "products",
+      "product": "fire_butler",
+      "order": 30,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "nativeSource": "消防管家模板.pptx / 10"
+    },
+    {
+      "id": "fire.remote_workflow",
+      "type": "module",
+      "slot": "products",
+      "product": "fire_butler",
+      "order": 35,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "nativeSource": "消防管家模板.pptx / 11"
+    },
+    {
+      "id": "fire.maintenance",
+      "type": "module",
+      "slot": "products",
+      "product": "fire_butler",
+      "order": 40,
+      "when": {
+        "includes": {
+          "path": "scope.products",
+          "value": "fire_butler"
+        }
+      },
+      "nativeSource": "消防管家模板.pptx / 12"
+    }
+  ],
+  "nativeSlideImportRule": "静态模块直接复制源页及其版式、主题、图片和关系。仅清理方括号提示和过时备注。",
+  "locationDemoPolicy": "按每个重点位置展示对应算法图；同一算法涉及不同位置时可重复使用同一演示图。算法图随位置页插入。",
+  "headerPolicy": "全部页面采用同一页眉、品牌标识与摘要条；源页顶部重复标识移除，正文原图和 GIF 保留。",
+  "sourceFiles": {
+    "cockpit": {
+      "originalFilename": "a.pptx",
+      "repositoryPath": "资料输入区/自动生成-方案模板/驾驶舱标准页.pptx",
+      "useOriginalMedia": true
+    }
+  },
+  "packageIntegrity": {
+    "masterAndLayoutIds": "装配完成后统一分配全局唯一编号，避免多个来源保留重复编号。",
+    "nativePowerPointValidation": "PowerPoint 16.0 原生另存并关闭修复选项正常重开；样例24页，母版25页。"
+  }
+}

@@ -8,6 +8,9 @@
 import os
 import sys
 import secrets
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
+from lxml.etree import XMLSyntaxError
 
 from flask import (Flask, abort, flash, g, jsonify, make_response, redirect,
                    render_template, request, send_file, session, url_for)
@@ -31,6 +34,9 @@ from core.field_conditions import required_now  # noqa: E402
 from core.capabilities import CapabilityError  # noqa: E402
 from services import audio as audio_service  # noqa: E402
 from services import agent_chat  # noqa: E402
+from services import proposal_ppt  # noqa: E402
+from services import project_proposal  # noqa: E402
+from core import product_catalog  # noqa: E402
 
 CFG = app_config()
 
@@ -69,10 +75,14 @@ def csrf_token():
 
 @app.before_request
 def protect_personal_session():
+    if request.endpoint in ('admin_product_save', 'admin_product_publish', 'admin_product_discard'):
+        request.max_content_length = product_catalog.MAX_BYTES
     if request.endpoint == 'upload_field_attachment':
         request.max_content_length = 12 * 1024 * 1024
     if request.endpoint == 'survey_table_import':
         request.max_content_length = survey_import.MAX_BYTES + 64 * 1024
+    if request.endpoint in ('safety_proposal', 'project_proposal_download'):
+        request.max_content_length = 128 * 1024
     if request.endpoint == 'static':
         return None
     if session.get('user_id') and not current_user():
@@ -81,7 +91,7 @@ def protect_personal_session():
         if request.endpoint != 'login':
             return redirect(url_for('login'))
     # 兼容分部入口维持旧写接口；个人登录及个人账号的所有写操作都校验 token。
-    if request.method == 'POST' and (current_user() or request.endpoint == 'survey_table_import' or
+    if request.method == 'POST' and (current_user() or request.endpoint in ('survey_table_import', 'safety_proposal', 'project_proposal_download') or
             request.endpoint == 'register' or
             (request.endpoint == 'login' and 'username' in request.form)):
         supplied = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token', '')
@@ -385,6 +395,68 @@ def require_admin():
     return None
 
 
+def require_catalog_admin():
+    r = require_dept()
+    if r:
+        return r
+    if not current_user() or current_user()['role'] != 'admin':
+        abort(403)
+
+
+@app.route('/admin/products')
+def admin_products():
+    r = require_catalog_admin()
+    if r:
+        return r
+    return render_template('product_manager.html', catalog_bootstrap=product_catalog.read())
+
+
+@app.route('/admin/products/config')
+def admin_product_config():
+    r = require_catalog_admin()
+    if r:
+        return r
+    return jsonify(product_catalog.read())
+
+
+def catalog_action(action):
+    r = require_catalog_admin()
+    if r:
+        return r
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or type(data.get('revision')) is not int:
+        return jsonify(error='缺少有效的配置版本。'), 400
+    actor = current_user()['username']
+    try:
+        if action == 'save':
+            result = product_catalog.save(data.get('products'), data['revision'], actor, data.get('message', '保存配置'))
+        elif action == 'publish':
+            result = product_catalog.publish(data['revision'], actor)
+        else:
+            products = product_catalog.published_products()
+            result = product_catalog.save(products, data['revision'], actor, '放弃未发布修改，恢复已发布配置')
+        return jsonify(result)
+    except product_catalog.CatalogConflict as exc:
+        return jsonify(error=str(exc)), 409
+    except (product_catalog.CatalogError, TypeError, KeyError, AttributeError, ValueError) as exc:
+        return jsonify(error=str(exc)), 400
+
+
+@app.route('/admin/products/config/save', methods=['POST'])
+def admin_product_save():
+    return catalog_action('save')
+
+
+@app.route('/admin/products/config/publish', methods=['POST'])
+def admin_product_publish():
+    return catalog_action('publish')
+
+
+@app.route('/admin/products/config/discard', methods=['POST'])
+def admin_product_discard():
+    return catalog_action('discard')
+
+
 @app.route('/admin/users', methods=['GET', 'POST'])
 def admin_users():
     r = require_admin()
@@ -630,7 +702,7 @@ def project_detail(pid):
             c['is_planned'] = c.get('status') != 'active'
             planned.append(c)
     return render_template('project.html', project=repo.decorate_project(project),
-                           pps=pps, planned=planned,
+                           pps=pps, planned=planned, proposal_options=project_proposal.options(pid),
                            categories=repo.PROJECT_CATEGORIES,
                            audio_jobs=audio_jobs,
                            transcript=repo.latest_project_transcript(pid),
@@ -649,7 +721,11 @@ def product_add(pid):
     except Exception:
         flash_msg('未知的产品类型。', 'warn')
         return redirect(url_for('project_detail', pid=pid))
-    repo.ensure_product(pid, ptype)
+    try:
+        repo.ensure_product(pid, ptype)
+    except ValueError as exc:
+        flash_msg(str(exc), 'warn')
+        return redirect(url_for('project_detail', pid=pid))
     flash_msg('已添加产品。')
     return redirect(url_for('project_detail', pid=pid))
 
@@ -882,7 +958,7 @@ def review(pp_id):
         issue_map.setdefault(i['field'], []).append(i)
 
     groups = []
-    for g, fs in fields_by_group(ptype):
+    for g, fs in fields_by_group(pp):
         items = []
         for original_field in fs:
             f = dict(original_field, required=required_now(original_field, values))
@@ -912,8 +988,8 @@ def review(pp_id):
                            product=product_config(ptype),
                            run=repo.latest_extraction_run(pp_id),
                            legacy_fields=repo.legacy_fields(pp_id, ptype),
-                           sections=field_config(ptype).get('sections', []),
-                           field_template_version=field_config(ptype)['template_version'])
+                           sections=field_config(pp).get('sections', []),
+                           field_template_version=field_config(pp)['template_version'])
 
 
 @app.route('/p/<pp_id>/attachments/<key>', methods=['POST'])
@@ -1000,7 +1076,7 @@ def save_field(pp_id):
     except survey_service.SurveyServiceError as exc:
         return jsonify({'ok': False, 'error': str(exc)}), 400
     saved_rows = None
-    if extract.rules_output_for(pp['product_type'], field_map(pp['product_type'])[data['key']]):
+    if extract.rules_output_for(pp['product_type'], field_map(pp)[data['key']]):
         saved_rows = repo.json.loads(repo.field_values(pp_id)[data['key']]['value_json'])
     return jsonify({'ok': True, 'status': status,
                     'table_rows': saved_rows,
@@ -1063,6 +1139,35 @@ def do_generate(pp_id):
     else:
         flash_msg('已生成 %d 项内容。' % len(results))
     return redirect(url_for('result', pp_id=pp_id))
+
+
+@app.route('/p/<pp_id>/proposal-ppt', methods=['GET', 'POST'])
+def safety_proposal(pp_id):
+    r = require_dept()
+    if r:
+        return r
+    pp, project = load_pp(pp_id)
+    return redirect(url_for('project_detail', pid=project['id'], _anchor='proposal'), code=303)
+
+
+@app.route('/projects/<pid>/proposal-ppt', methods=['POST'])
+def project_proposal_download(pid):
+    r = require_dept()
+    if r:
+        return r
+    project = load_project(pid)
+    try:
+        stream = project_proposal.build(project, request.form.getlist('products'))
+    except ValueError as exc:
+        flash_msg(str(exc), 'warn')
+        return redirect(url_for('project_detail', pid=pid, _anchor='proposal'), code=303)
+    except (OSError, BadZipFile, ParseError, XMLSyntaxError, KeyError):
+        app.logger.exception('项目方案 PPT 模板生成失败')
+        flash_msg('暂时无法生成 PPT，请联系管理员检查方案模板。', 'warn')
+        return redirect(url_for('project_detail', pid=pid, _anchor='proposal'), code=303)
+    filename = project['name'].translate(str.maketrans(dict.fromkeys('/\\:*?"<>|', ' ')))
+    return send_file(stream, mimetype=proposal_ppt.MIME_TYPE, as_attachment=True,
+                     download_name=f'{filename} - 灵石系统完整方案（内部草稿）.pptx')
 
 
 @app.route('/p/<pp_id>/regenerate', methods=['POST'])

@@ -237,28 +237,25 @@ def load_schema():
 KEY_RE = re.compile(r'^[a-z][a-z0-9_]*$')
 
 
-def validate_field_model(product_type):
+def validate_field_model(product_type, model=None):
     """按 field_model_schema.json 校验一个产品的字段模型。返回问题列表（一次报全）。"""
     issues = []
+    if model is None:
+        from .product_catalog import published_product, model_for
+        published = published_product(product_type)
+        if published:
+            model = model_for(published)
     try:
         schema = load_schema()
     except Exception as e:
         return [_issue('error', product_type, '读取 field_model_schema.json 失败：%s' % e)]
 
-    manifest_path = os.path.join(paths.product_dir(product_type), 'fields.json')
-    if not os.path.isfile(manifest_path):
-        return [_issue('error', product_type, '字段模型不存在：%s' % manifest_path)]
-    raw = _load_json(manifest_path)
-
-    if 'packs' in raw:
-        model = _merge(raw, product_type, problems=issues)
-        if not raw.get('group_order'):
-            issues.append(_issue('warn', product_type,
-                                 '未声明 group_order，分组顺序将回落到字段包内的 order'))
-    else:
-        model = raw
-        issues.append(_issue('info', product_type,
-                             '仍在使用旧的单文件扁平格式，建议迁移到字段包'))
+    if model is None:
+        manifest_path = os.path.join(paths.product_dir(product_type), 'fields.json')
+        if not os.path.isfile(manifest_path):
+            return [_issue('error', product_type, '字段模型不存在：%s' % manifest_path)]
+        raw = _load_json(manifest_path)
+        model = _merge(raw, product_type, problems=issues) if 'packs' in raw else raw
 
     types = schema.get('field_types', {})
     modes = schema.get('extract_modes', {})
@@ -322,7 +319,7 @@ def validate_field_model(product_type):
                 issues.append(_issue('error', w, '%s 必须是布尔值' % b))
         if f.get('allow_custom') and t not in ('select', 'multiselect'):
             issues.append(_issue('error', w, 'allow_custom 仅用于选择题'))
-        if f.get('require_other_detail') and (t != 'multiselect' or not f.get('allow_custom')
+        if f.get('require_other_detail') and (t not in ('select', 'multiselect') or not f.get('allow_custom')
                 or '其他' not in [o['value'] for o in f.get('options', [])]):
             issues.append(_issue('error', w, 'require_other_detail 需要允许补充文字且含其他选项的多选题'))
 
@@ -383,8 +380,13 @@ def render_report(product_type):
     warns = sum(1 for i in issues if i['level'] == 'warn')
     try:
         # 报告要能展示「有问题时模型长什么样」，所以走宽容合并而不是严格装载
-        raw = _load_json(os.path.join(paths.product_dir(product_type), 'fields.json'))
-        m = _merge(raw, product_type, problems=[]) if 'packs' in raw else raw
+        from .product_catalog import published_product, model_for
+        published = published_product(product_type)
+        if published:
+            m = model_for(published)
+        else:
+            raw = _load_json(os.path.join(paths.product_dir(product_type), 'fields.json'))
+            m = _merge(raw, product_type, problems=[]) if 'packs' in raw else raw
     except Exception as e:
         return '【%s】装载失败：%s' % (product_type, e), max(errs, 1)
 

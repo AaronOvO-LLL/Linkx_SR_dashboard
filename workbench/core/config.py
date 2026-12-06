@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from . import paths
 
 _CACHE = {}
@@ -40,7 +41,7 @@ def asr_terms_config():
     return load_json(path) if os.path.isfile(path) else {}
 
 
-def list_products():
+def disk_products():
     """扫描 config/products/ 下所有产品定义。
 
     以 ``_`` 开头的目录（如 _template 脚手架）不视为产品。
@@ -57,21 +58,48 @@ def list_products():
     return out
 
 
+def list_products():
+    from .product_catalog import published_products
+    published = published_products()
+    return published if published is not None else disk_products()
+
+
 def product_config(product_type):
+    if not isinstance(product_type, str) or not re.fullmatch(r'[a-z][a-z0-9_]*', product_type):
+        raise ValueError('无效的产品标识')
+    from .product_catalog import published_product
+    managed = published_product(product_type)
+    if managed:
+        return managed
     return load_json(os.path.join(paths.product_dir(product_type), 'product.json'))
 
 
 def field_config(product_type):
-    """字段模型：由 field_packs/*.json + 本产品组装清单合并而成。
+    """产品标识读取当前发布模型；项目产品字典读取已绑定的字段快照。
 
-    合并逻辑见 core/fieldmodel.py。返回值与旧版单文件 fields.json 同构，
-    消费方（extract / generate / validate / 模板 / 前端）无需感知。
+    尚未启用后台目录时，由字段包及产品组装清单提供初始配置。
     """
     from . import fieldmodel
+    from .product_catalog import snapshot, published_product, model_for
+    if isinstance(product_type, dict):
+        saved = snapshot(product_type)
+        if saved:
+            return saved
+        product_type = product_type['product_type']
+    if not isinstance(product_type, str) or not re.fullmatch(r'[a-z][a-z0-9_]*', product_type):
+        raise ValueError('无效的产品标识')
+    managed = published_product(product_type)
+    if managed:
+        return model_for(managed)
     return fieldmodel.load_field_model(product_type)
 
 
 def artifacts_config(product_type):
+    if product_config(product_type).get('managed'):
+        return {'template_version': '1.0.0', 'artifacts': [{
+            'key': 'survey_result', 'name': '踏勘结果', 'purpose': '按已保存字段生成事实型踏勘结果',
+            'template': 'survey_result.md.j2', 'formats': ['md', 'html'],
+            'folder_key': 'survey_result', 'required_groups': [], 'order': 1}]}
     return load_json(os.path.join(paths.product_dir(product_type), 'artifacts.json'))
 
 

@@ -45,7 +45,8 @@ def as_number(v):
 
 def validate_fields(pp_id, product_type):
     """对已保存的字段值做必填、格式与业务规则校验。"""
-    fmap = field_map(product_type)
+    from .repo import get_pp
+    fmap = field_map(get_pp(pp_id))
     values = field_values(pp_id)
     conflicts = shared_field_conflicts(pp_id)
     issues = []

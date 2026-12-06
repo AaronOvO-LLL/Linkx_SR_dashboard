@@ -170,6 +170,7 @@ def purge_project(pid):
         db.execute('DELETE FROM validation_results WHERE project_product_id=?', (pp['id'],))
         db.execute('DELETE FROM artifact_runs WHERE project_product_id=?', (pp['id'],))
         db.execute('DELETE FROM export_packages WHERE project_product_id=?', (pp['id'],))
+        db.execute('DELETE FROM project_field_templates WHERE project_product_id=?', (pp['id'],))
         db.execute('DELETE FROM project_products WHERE id=?', (pp['id'],))
     upload_dir = os.path.join(paths.UPLOAD_DIR, pid)
     if os.path.isdir(upload_dir):
@@ -198,14 +199,14 @@ def copy_project(pid, creator=None):
     }, creator=creator)
     db.execute('UPDATE projects SET copied_from=? WHERE id=?', (pid, new['id']))
     for pp in list_products(pid):
-        npp = add_product(new['id'], pp['product_type'])
+        npp = add_product(new['id'], pp['product_type'], template=field_config(pp), allow_inactive=True)
         src_row = latest_source(pp['id'])
         if src_row:
             save_source(npp['id'], src_row['content'])
         for fv in field_values(pp['id']).values():
             if 'project_id' in fv:
                 continue
-            if field_map(pp['product_type'])[fv['field_key']]['type'] == 'attachment':
+            if field_map(pp)[fv['field_key']]['type'] == 'attachment':
                 # 副本使用独立私有目录，删除原项目附件不影响副本。
                 from pathlib import Path
                 import shutil
@@ -245,26 +246,34 @@ def copy_project(pid, creator=None):
 
 # ---------------------------------------------------------------- 产品实例
 
-def add_product(project_id, product_type):
+def add_product(project_id, product_type, template=None, allow_inactive=False):
     cfg = product_config(product_type)
+    if not allow_inactive:
+        from .config import list_products as catalog_products
+        if not any(p['product_type'] == product_type and p.get('status') == 'active' for p in catalog_products()):
+            raise ValueError('产品已停用或不在当前产品目录中。')
+    model = template if template is not None else field_config(product_type)
     pid = new_id('pp')
     ts = now_iso()
-    db.execute(
+    conn = db.init_db()
+    with conn:
+        conn.execute(
         """INSERT INTO project_products (id, project_id, product_type, product_version,
            template_version, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)""",
         (pid, project_id, product_type, cfg['version'],
-         field_config(product_type)['template_version'], 'draft', ts, ts))
+         model['template_version'], 'draft', ts, ts))
+        conn.execute('INSERT INTO project_field_templates VALUES (?,?,?)', (pid, json.dumps(model, ensure_ascii=False), ts))
     touch_project(project_id)
     # Only explicitly configured system values are initialized. Protect the first
     # entry time from transcript parsing so a later deadline cannot replace it.
-    for field in field_config(product_type)['fields']:
+    for field in model['fields']:
         initial = field.get('initial_value') or {}
         if initial.get('source') == 'current_datetime':
             zone = timezone(timedelta(minutes=initial.get('utc_offset_minutes', 0)))
             value = datetime.now(zone).strftime('%Y-%m-%d %H:%M:%S')
             upsert_field_value(pid, field['key'], json.dumps(value, ensure_ascii=False),
                                'extracted', 'high', '新增产品记录时由系统自动填写',
-                               'system', field_config(product_type)['template_version'], 1)
+                               'system', model['template_version'], 1)
     return db.query_one('SELECT * FROM project_products WHERE id=?', (pid,))
 
 
@@ -405,7 +414,7 @@ def all_project_transcripts(project_id):
 def legacy_fields(pp_id, product_type):
     """已退出采集模型但需供人工拆分核对的原始答案，只读。"""
     result = []
-    for field in field_config(product_type).get('legacy_fields', []):
+    for field in field_config(get_pp(pp_id)).get('legacy_fields', []):
         row = db.query_one('SELECT value_json FROM survey_field_values WHERE project_product_id=? AND field_key=?',
                            (pp_id, field['key']))
         if row:
@@ -423,7 +432,7 @@ def field_values(pp_id):
     pp = get_pp(pp_id)
     if not pp:
         return {}
-    fmap = field_map(pp['product_type'])
+    fmap = field_map(pp)
     shared = {k for k, f in fmap.items() if f.get('value_scope') == 'project'}
     rows = db.query('SELECT * FROM survey_field_values WHERE project_product_id=?', (pp_id,))
     values = {r['field_key']: r for r in rows if r['field_key'] in fmap and r['field_key'] not in shared}
@@ -439,7 +448,7 @@ def project_fields_revision(project_id):
 
 def shared_field_conflicts(pp_id):
     pp = get_pp(pp_id)
-    fmap = field_map(pp['product_type'])
+    fmap = field_map(pp)
     rows = db.query('''SELECT * FROM project_field_conflicts
         WHERE project_id=? AND resolved_at IS NULL''', (pp['project_id'],))
     return {r['field_key']: json.loads(r['candidates_json']) for r in rows
@@ -502,7 +511,7 @@ def _upsert_project_field(pp, field_key, value_json, status, confidence, source_
 def upsert_field_value(pp_id, field_key, value_json, status, confidence, source_quote,
                        updated_by, template_version, protected=0, note=''):
     pp = get_pp(pp_id)
-    field = field_map(pp['product_type']).get(field_key) if pp else None
+    field = field_map(pp).get(field_key) if pp else None
     if field and field.get('value_scope') == 'project':
         return _upsert_project_field(pp, field_key, value_json, status, confidence,
                                      source_quote, updated_by, template_version, protected, note)
@@ -688,7 +697,7 @@ def field_status(row, field):
 
 def field_stats(pp_id, product_type):
     """统计字段状态，用于进度与提示。"""
-    fmap = field_map(product_type)
+    fmap = field_map(get_pp(pp_id))
     values = field_values(pp_id)
     stats = {'total': len(fmap), 'required_total': 0, 'required_done': 0,
              'pending_confirm': 0, 'required_missing': 0, 'filled': 0}

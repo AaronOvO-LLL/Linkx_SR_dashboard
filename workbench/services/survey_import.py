@@ -150,5 +150,5 @@ def parse_workbook(product_type, upload):
 def replace(pp, upload):
     product_type = pp['product_type']
     rows = parse_workbook(product_type, upload)
-    repo.replace_imported_table(pp, TEMPLATES[product_type][0], rows, field_config(product_type)['template_version'])
+    repo.replace_imported_table(pp, TEMPLATES[product_type][0], rows, field_config(pp)['template_version'])
     return len(rows)

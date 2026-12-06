@@ -8,6 +8,7 @@
   <h2 style="margin:0;font-size:17px">{{ project.name }} · {{ product.name }} · {{ '审阅与生成' if pp.product_type == 'device_butler' else '预览与生成' }}</h2>
 </div>
 
+
 {% if not ok %}
 <div class="flash warn">
   <b>存在 {{ issues|selectattr('level','equalto','error')|list|length }} 项未通过的校验，暂不能生成。</b>

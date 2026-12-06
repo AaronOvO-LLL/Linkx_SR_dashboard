@@ -159,12 +159,40 @@
   </div>
 </div>
 {% endif %}
+<section class="card" id="proposal">
+  <h2>方案生成</h2>
+  <p class="sub">选择本次纳入方案的管家，生成一份完整的项目 PPT，包含项目概况、建设现状、总体架构、所选管家内容及交付范围。</p>
+  <p class="hint">必填资料已确认且校验通过后可选；资料不足的管家请先补充调研信息。可选资料未填写时，方案中会标注“待确认”。</p>
+  <form method="post" action="{{ url_for('project_proposal_download', pid=project.id) }}" id="project-proposal-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for option in proposal_options %}
+    <div class="proposal-option {% if not option.ready %}unavailable{% endif %}">
+      <label><input type="checkbox" name="products" value="{{ option.id }}" {% if option.ready %}checked{% else %}disabled{% endif %}> <strong>{{ option.name }}</strong></label>
+      <span class="tag {{ 'blue' if option.ready else '' }}">{{ '资料已就绪' if option.ready else '暂不可生成' }}</span>
+      {% if option.reasons %}
+      <details><summary>查看待补充内容（{{ option.reasons|length }}项）</summary><ul>{% for reason in option.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></details>
+      <a class="btn ghost sm" href="{{ url_for('review', pp_id=option.id) }}">补充 / 确认资料</a>
+      {% endif %}
+    </div>
+    {% else %}<p class="hint">请先在本项目添加调研产品，并填写相关资料。</p>{% endfor %}
+    <div class="btn-row">
+      <button class="btn" type="submit" id="project-proposal-submit" {% if not proposal_options|selectattr('ready')|list %}disabled{% endif %}>生成完整方案 PPT</button>
+      <span class="hint" id="project-proposal-hint">{{ '下载一份包含所选管家的项目方案；对外使用前请核对待确认项。' if proposal_options|selectattr('ready')|list else '暂无资料已就绪的管家，补充确认后即可生成。' }}</span>
+    </div>
+  </form>
+</section>
 {% endblock %}
 
 {% block scripts %}
 <script>
 var ai=document.getElementById('audioInput');if(ai)ai.addEventListener('change',function(){
   document.getElementById('audioName').textContent=ai.files[0]?ai.files[0].name:'选择录音文件';
+});
+var proposalForm=document.getElementById('project-proposal-form');
+proposalForm.addEventListener('change',function(){
+  var chosen=proposalForm.querySelectorAll('input[name=products]:checked:not(:disabled)').length;
+  document.getElementById('project-proposal-submit').disabled=!chosen;
+  document.getElementById('project-proposal-hint').textContent=chosen?'已选择 '+chosen+' 个管家，将合并为一份项目方案。':'请至少选择一个资料已就绪的管家。';
 });
 </script>
 {% endblock %}

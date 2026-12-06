@@ -8,6 +8,7 @@ from .config import product_config
 
 
 KNOWN_CAPABILITIES = {
+    'proposal_ppt': '纳入项目级完整方案 PPT',
     'field_attachments': '上传和下载产品字段附件',
     'text_input': '粘贴或编辑调研文字稿',
     'field_extraction': '从文字稿提取结构化字段',

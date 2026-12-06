@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>产品与字段管理 · 灵石工作台</title><meta name="csrf-token" content="{{ csrf_token }}"><link rel="stylesheet" href="{{ url_for('static', filename='product-manager.css') }}"></head>
+<body>
+<aside class="rail"><div class="brand"><b>灵</b><span>灵石工作台<small>产品配置中心</small></span></div><div class="rail-label">工作空间</div><a class="nav-item" href="{{ url_for('projects') }}">▦　项目中心</a><div class="nav-item active">◫　产品与字段</div><div class="rail-label section-label">产品目录 <button id="new-product" title="新增产品">＋</button></div><div id="products"></div><div class="rail-bottom"><span class="green-dot"></span> 系统管理 · 后台配置<small>仅系统管理员可维护</small></div></aside>
+<main><header><span>后台管理 <i>/</i> 产品与字段</span><span class="demo-pill">{{ user.display_name }} · 系统管理员</span></header>
+<div class="workspace"><div class="page-heading"><div><div class="eyebrow">PRODUCT CONFIGURATION</div><h1>产品与字段管理</h1><p>让产品变化，成为一次清晰的配置。</p></div><div class="actions"><button id="reset">放弃未发布修改</button><button id="import">导入 JSON</button><button id="copy-product">从已有产品复制</button><button id="export">导出 JSON ↓</button><button class="primary" id="publish">发布配置</button></div></div>
+<div class="notice"><span>ⓘ</span><div><b>修改自动保存到后台草稿。</b> 点击“发布配置”后供新项目使用；已有项目保留字段快照。复制和导入复用字段配置，业务计算规则与方案模板由原专项维护。</div></div>
+<section id="product-head" class="product-head"></section>
+<section class="panel"><div class="tabs"><button data-tab="fields" class="selected">字段配置</button><button data-tab="rules">填写规则</button><button data-tab="preview">表单试填</button><button data-tab="history">变更记录</button><span id="saved">后台草稿已保存</span></div>
+<div id="section-nav"></div>
+<div class="toolbar"><div class="filters"><input id="search" placeholder="搜索字段名称、标识或填写说明…" aria-label="搜索字段"><select id="group-filter" aria-label="字段分组"></select><select id="scope-filter" aria-label="答案归属"><option value="">全部答案归属</option><option value="project">项目共享</option><option value="product">产品独立</option></select></div><button class="primary" id="new-field">＋ 新增字段</button></div>
+<div id="content"></div><div class="table-footer" id="footer"></div></section>
+<p class="footnote">配置流程：选择产品 → 维护字段与规则 → 试填验证 → 发布配置供新项目使用</p></div></main>
+<dialog id="editor"><form id="edit-form"><div class="dialog-title"><div><div class="eyebrow">CONFIGURATION</div><h2 id="editor-title"></h2></div><button type="button" class="close" id="close-editor" aria-label="关闭">×</button></div><div id="editor-body"></div><div id="form-error" role="alert"></div><div class="dialog-footer"><span>保存到后台草稿</span><button type="button" id="cancel-editor">取消</button><button class="primary" type="submit">保存修改</button></div></form></dialog>
+<dialog id="confirm"><div class="dialog-title"><h2 id="confirm-title"></h2></div><p id="confirm-text"></p><div class="dialog-footer"><button id="confirm-cancel">取消</button><button id="confirm-ok" class="danger">确认删除</button></div></dialog>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div><script>window.CATALOG_BOOTSTRAP = {{ catalog_bootstrap|tojson }}; window.DEMO_SEED = window.CATALOG_BOOTSTRAP.state.products;</script><script src="{{ url_for('static', filename='product-manager.js') }}"></script><script src="{{ url_for('static', filename='product-config-transfer.js') }}"></script></body></html>

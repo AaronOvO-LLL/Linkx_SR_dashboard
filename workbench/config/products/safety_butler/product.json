@@ -5,7 +5,9 @@
   "short_desc": "以远程值守 + 智能识别 + 现场巡检的组合服务，替代或补强客户现有安保力量。",
   "coverage": "覆盖风险识别、告警响应、事件处置、隐患闭环与月度安全报告。",
   "status": "active",
+  "proposal_ppt": {"scene": "safety"},
   "capabilities": [
+    "proposal_ppt",
     "text_input",
     "audio_asr",
     "field_extraction",

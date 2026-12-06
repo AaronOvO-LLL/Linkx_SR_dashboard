@@ -57,14 +57,14 @@ def extract_latest_source(pp, project, provider=None):
         raise SurveyServiceError('请先保存文字稿。')
 
     protected = [k for k, v in repo.field_values(pp['id']).items() if v['protected']]
-    template_version = field_config(pp['product_type'])['template_version']
+    template_version = field_config(pp)['template_version']
     provider = provider or read_env('LS_FORCE_EXTRACTION_PROVIDER',
                                     app_config()['extraction']['provider'])
     run_id = repo.start_extraction_run(
         pp['id'], provider, template_version, src['char_count'])
     try:
         result, stats = extract.run_extraction(
-            src['content'], pp['product_type'], protected, provider=provider)
+            src['content'], pp['product_type'], protected, provider=provider, model=field_config(pp))
     except extract.ExtractionError as exc:
         repo.finish_extraction_run(run_id, 'failed', {}, str(exc))
         raise SurveyServiceError(str(exc)) from exc
@@ -73,7 +73,7 @@ def extract_latest_source(pp, project, provider=None):
     current_values = repo.field_values(pp['id'])
     protected = [k for k, v in current_values.items() if v['protected']]
     for key, item in result.items():
-        if field_map(pp['product_type'])[key]['type'] == 'attachment':
+        if field_map(pp)[key]['type'] == 'attachment':
             continue
         if item['protected'] or key in protected:
             continue
@@ -90,7 +90,7 @@ def extract_latest_source(pp, project, provider=None):
 def save_field_value(pp, project, data):
     """保存人工字段值，并返回页面刷新状态所需的最小结果。"""
     key = data.get('key', '')
-    fmap = field_map(pp['product_type'])
+    fmap = field_map(pp)
     if key not in fmap:
         raise SurveyServiceError('未知字段')
 
@@ -129,7 +129,7 @@ def save_field_value(pp, project, data):
     repo.upsert_field_value(
         pp['id'], key, repo.json.dumps(value, ensure_ascii=False), status,
         None, data.get('quote', ''), updated_by,
-        field_config(pp['product_type'])['template_version'], protected)
+        field_config(pp)['template_version'], protected)
     repo.touch_project(project['id'])
     ok, _ = validate(pp['id'], pp['product_type'])
     stats = repo.field_stats(pp['id'], pp['product_type'])
@@ -150,6 +150,6 @@ def resolve_shared_field(pp, project, key, candidate_index):
         raise SurveyServiceError('历史答案格式损坏，请在输入框中重新填写。')
     repo.upsert_field_value(pp['id'], key, candidate['value_json'], 'confirmed', None,
                            candidate['source_quote'], 'human',
-                           field_config(pp['product_type'])['template_version'], 1,
+                           field_config(pp)['template_version'], 1,
                            '人工选择历史公共答案')
     repo.touch_project(project['id'])
