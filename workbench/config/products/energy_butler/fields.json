@@ -1,5 +1,5 @@
 {
-  "template_version": "0.5.1",
+  "template_version": "0.6.0",
   "product_type": "energy_butler",
   "packs": [
     "common_project",
@@ -158,6 +158,11 @@
           "key": "delivery_2",
           "name": "可改造设备现状",
           "fields": [
+            "energy_scope",
+            "energy_consumption_history",
+            "energy_metering_boundary",
+            "energy_automation_systems",
+            "energy_savings_assumptions",
             "energy_station_survey"
           ]
         }
@@ -210,7 +215,7 @@
       ]
     }
   ],
-  "note": " 2026-11-05按人工审核稿同步三大部分及字段变更。",
+  "note": " 2026-11-05按人工审核稿同步三大部分及字段变更。 2026-12-06按用户确认，在设备踏勘冷站清单前增加5项方案相关内容，均选填；历史项目保留原快照。",
   "remove_fields": [
     "business_desc",
     "energy_equipment_list",
@@ -218,6 +223,133 @@
     "service_type"
   ],
   "extra_fields": [
+    {
+      "key": "energy_scope",
+      "label": "本次改造与供冷范围（包含哪些设备需要改造）",
+      "group": "energy_equipment",
+      "type": "textarea",
+      "required": false,
+      "value_scope": "product",
+      "help": "注明本次纳入的冷站、楼栋/供冷区域，以及需改造、利旧或不纳入的设备。",
+      "ai_hint": "注明本次纳入的冷站、楼栋/供冷区域，以及需改造、利旧或不纳入的设备。 仅按项目资料填写；未说明留空，不编造数据。",
+      "extract": {
+        "mode": "sentence",
+        "keywords": [
+          "本次改造",
+          "改造范围",
+          "供冷范围",
+          "需要改造"
+        ],
+        "negation_guard": false,
+        "preserve_lines": true
+      }
+    },
+    {
+      "key": "energy_consumption_history",
+      "label": "历史能耗记录（年均能耗）",
+      "group": "energy_equipment",
+      "type": "textarea",
+      "required": false,
+      "value_scope": "product",
+      "help": "按冷站/区域填写统计年份或起止日期、年均用电量及单位（建议kWh/年）、数据来源；多年度均值须说明所含年度。不要将电费直接当作电量。",
+      "ai_hint": "按冷站/区域填写统计年份或起止日期、年均用电量及单位（建议kWh/年）、数据来源；多年度均值须说明所含年度。不要将电费直接当作电量。 仅按项目资料填写；未说明留空，不编造数据。",
+      "extract": {
+        "mode": "sentence",
+        "keywords": [
+          "年均能耗",
+          "年度能耗",
+          "年用电量",
+          "历史能耗",
+          "全年用电"
+        ],
+        "negation_guard": false,
+        "preserve_lines": true
+      }
+    },
+    {
+      "key": "energy_metering_boundary",
+      "label": "计量与基准口径",
+      "group": "energy_equipment",
+      "type": "textarea",
+      "required": false,
+      "value_scope": "product",
+      "help": "说明能耗数据与哪些冷站对应，是仅冷站能耗、包含末端设备、包含其他非空调设备，还是多个冷站共用计量；有分摊时说明方法。",
+      "ai_hint": "说明能耗数据与哪些冷站对应，是仅冷站能耗、包含末端设备、包含其他非空调设备，还是多个冷站共用计量；有分摊时说明方法。 仅按项目资料填写；未说明留空，不编造数据。",
+      "extract": {
+        "mode": "sentence",
+        "keywords": [
+          "计量口径",
+          "计量范围",
+          "能耗口径",
+          "基准口径",
+          "仅冷站能耗",
+          "包含末端",
+          "非空调设备",
+          "共用计量"
+        ],
+        "negation_guard": false,
+        "preserve_lines": true
+      }
+    },
+    {
+      "key": "energy_automation_systems",
+      "label": "能源相关BA/BMS/IBMS系统是否已有建设",
+      "group": "energy_equipment",
+      "type": "multiselect",
+      "required": false,
+      "value_scope": "product",
+      "options": [
+        {
+          "value": "BA"
+        },
+        {
+          "value": "BMS"
+        },
+        {
+          "value": "IBMS"
+        },
+        {
+          "value": "未建设"
+        },
+        {
+          "value": "待确认"
+        }
+      ],
+      "help": "可多选已有系统；未建设或待确认时仅选择对应项。已有建设不代表正常运行、可对接或可下发控制。",
+      "ai_hint": "只填写明确建设的BA/BMS/IBMS；未说明留空。不得由VRV类型、自动启停或案例推断已有系统。",
+      "extract": {
+        "mode": "enum",
+        "keywords": [
+          "BA",
+          "BMS",
+          "IBMS",
+          "楼宇自控",
+          "自控系统"
+        ]
+      }
+    },
+    {
+      "key": "energy_savings_assumptions",
+      "label": "节能率与测算假设",
+      "group": "energy_equipment",
+      "type": "textarea",
+      "required": false,
+      "value_scope": "product",
+      "help": "填写经工程评估的预计节能率或区间、适用冷站/区域、基准期、测算假设、依据和确认状态；无评估时留空，不默认采用案例中的8–15%或10%。",
+      "ai_hint": "填写经工程评估的预计节能率或区间、适用冷站/区域、基准期、测算假设、依据和确认状态；无评估时留空，不默认采用案例中的8–15%或10%。 仅按项目资料填写；未说明留空，不编造数据。",
+      "extract": {
+        "mode": "sentence",
+        "keywords": [
+          "节能率",
+          "测算假设",
+          "预计节能",
+          "节能预测",
+          "节能空间"
+        ],
+        "negation_guard": false,
+        "preserve_lines": true
+      }
+    },
     {
       "key": "energy_station_survey",
       "label": "独立冷站踏勘清单",

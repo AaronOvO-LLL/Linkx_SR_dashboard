@@ -1,0 +1,569 @@
+{
+  "templateVersion": "0.1.0",
+  "status": "draft_ready_not_published",
+  "product": "energy_butler",
+  "templateFile": "energy.pptx",
+  "sourceFile": "【方案】-能源-世纪汇-20261202.pptx",
+  "sourceSha256": "8a43449491fa64452157cbb9bd08a86c5780735b5161c802e14e7a6813d3aae2",
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "keyLookup": {
+    "slideKeyAttribute": "p:cSld/@name",
+    "tokenSyntax": "{{key}}",
+    "placeholderShapePrefix": "field."
+  },
+  "slides": [
+    {
+      "id": "energy.cover",
+      "sourceSlide": 1,
+      "type": "dynamic",
+      "tokens": [
+        "project.name"
+      ],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.project",
+      "sourceSlide": 2,
+      "type": "dynamic",
+      "tokens": [
+        "energy.scope",
+        "project.address",
+        "project.basic_summary",
+        "project.building_area",
+        "project.land_area"
+      ],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.equipment",
+      "sourceSlide": 3,
+      "type": "dynamic",
+      "tokens": [
+        "energy.management_summary",
+        "row.area",
+        "row.brand",
+        "row.building",
+        "row.cooling_kw",
+        "row.equipment",
+        "row.frequency",
+        "row.index",
+        "row.power_kw",
+        "row.quantity",
+        "row.remark",
+        "row.station"
+      ],
+      "defaultInclude": true,
+      "repeatRows": {
+        "source": "energy_station_survey[].energy_equipment_list[]",
+        "seedRow": 2,
+        "maxRowsPerSlide": 8,
+        "overflow": "continueSlide",
+        "repeatContext": [
+          "station.name",
+          "management_summary"
+        ]
+      }
+    },
+    {
+      "id": "energy.automation",
+      "sourceSlide": 4,
+      "type": "dynamic",
+      "tokens": [
+        "energy.automation_system_name",
+        "energy.reuse_conclusion",
+        "energy.system_integrity",
+        "energy.system_issues"
+      ],
+      "defaultInclude": false,
+      "when": {
+        "field": "energy_automation_systems",
+        "notEmpty": true,
+        "excludeValues": [
+          "无",
+          "待确认"
+        ]
+      }
+    },
+    {
+      "id": "energy.consumption",
+      "sourceSlide": 5,
+      "type": "dynamic",
+      "tokens": [
+        "energy.consumption_summary"
+      ],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.pain_points",
+      "sourceSlide": 6,
+      "type": "dynamic",
+      "tokens": [
+        "energy.pain_body_1",
+        "energy.pain_body_2",
+        "energy.pain_title_1",
+        "energy.pain_title_2"
+      ],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.solution.divider",
+      "sourceSlide": 7,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.strategy",
+      "sourceSlide": 8,
+      "type": "dynamic",
+      "tokens": [
+        "energy.pain_title_1",
+        "energy.pain_title_2",
+        "energy.strategy_1",
+        "energy.strategy_2"
+      ],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.architecture",
+      "sourceSlide": 9,
+      "type": "dynamic",
+      "tokens": [
+        "energy.reuse_system"
+      ],
+      "defaultInclude": false,
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "asset": "energy_architecture_asset",
+      "note": "原图仅为构图示意，须工程师确认利旧/新增清单后替换；不得默认为项目事实。"
+    },
+    {
+      "id": "energy.technology",
+      "sourceSlide": 10,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.features.divider",
+      "sourceSlide": 11,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.metering",
+      "sourceSlide": 12,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.diagnosis",
+      "sourceSlide": 13,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.control",
+      "sourceSlide": 14,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.advantages",
+      "sourceSlide": 15,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    },
+    {
+      "id": "energy.benefits.divider",
+      "sourceSlide": 16,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": false
+    },
+    {
+      "id": "energy.forecast",
+      "sourceSlide": 17,
+      "type": "dynamic",
+      "tokens": [
+        "cost",
+        "energy.forecast_basis",
+        "energy.forecast_conclusion",
+        "rate",
+        "row.baseline",
+        "row.saved_cost",
+        "row.saved_kwh",
+        "row.saving_rate",
+        "row.scope",
+        "row.tariff"
+      ],
+      "defaultInclude": false,
+      "requiresApproval": true,
+      "requires": [
+        "energy_consumption_history",
+        "energy_savings_assumptions",
+        "energy_tariff"
+      ],
+      "missingPolicy": "omit",
+      "repeatRows": {
+        "key": "energy.forecast_items",
+        "seedRow": 2,
+        "maxRowsPerSlide": 6
+      }
+    },
+    {
+      "id": "energy.cases.divider",
+      "sourceSlide": 18,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": false,
+      "scope": "case_library",
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "note": "原案例数据须经案例库审核；不属于当前项目踏勘字段。"
+    },
+    {
+      "id": "energy.case.hotel",
+      "sourceSlide": 19,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": false,
+      "scope": "case_library",
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "note": "原案例数据须经案例库审核；不属于当前项目踏勘字段。"
+    },
+    {
+      "id": "energy.case.hotel.evidence",
+      "sourceSlide": 20,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": false,
+      "scope": "case_library",
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "note": "原案例数据须经案例库审核；不属于当前项目踏勘字段。"
+    },
+    {
+      "id": "energy.case.office",
+      "sourceSlide": 21,
+      "type": "case_review",
+      "tokens": [
+        "case.office.investment_statement"
+      ],
+      "defaultInclude": false,
+      "scope": "case_library",
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "note": "原案例数据须经案例库审核；不属于当前项目踏勘字段。"
+    },
+    {
+      "id": "energy.case.office.evidence",
+      "sourceSlide": 22,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": false,
+      "scope": "case_library",
+      "requiresApproval": true,
+      "missingPolicy": "omit",
+      "note": "原案例数据须经案例库审核；不属于当前项目踏勘字段。"
+    },
+    {
+      "id": "energy.close",
+      "sourceSlide": 23,
+      "type": "static",
+      "tokens": [],
+      "defaultInclude": true
+    }
+  ],
+  "policy": {
+    "retainNativeParts": true,
+    "unknownFacts": "pending_or_omit",
+    "enableInProjectGenerator": false,
+    "projectOverview": "reuse_project_shared_chapter",
+    "coverAndDividers": "omit_when_embedded_in_project_deck",
+    "sourceProjectImages": "removed",
+    "architecture": "engineer_approved_native_slide",
+    "cases": "approved_library_only",
+    "forecast": "computed_from_confirmed_inputs_not_default_10_percent"
+  },
+  "formulas": {
+    "saved_kwh": "baseline_kwh * savings_rate",
+    "saved_cost_yuan": "saved_kwh * tariff_yuan_per_kwh",
+    "total_savings_rate": "sum(saved_kwh) / sum(baseline_kwh)",
+    "rounding": "compute_unrounded_then_round_display",
+    "priceVariable": "use_per_period_tariffs_and_profile_when_required"
+  },
+  "bindings": {
+    "case.office.investment_statement": {
+      "source": "approved_case_library",
+      "missingPolicy": "omit_claim"
+    },
+    "cost": {
+      "source": "calculation",
+      "field": "annual_savings_yuan",
+      "display": "万元"
+    },
+    "energy.automation_system_name": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy_automation_systems",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.consumption_summary": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy_consumption_history",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.forecast_basis": {
+      "source": "confirmed_baseline_and_assumptions",
+      "field": "energy.forecast_basis",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true,
+      "fields": [
+        "energy_consumption_history",
+        "energy_metering_boundary",
+        "energy_savings_assumptions",
+        "energy_tariff"
+      ]
+    },
+    "energy.forecast_conclusion": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.forecast_conclusion",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.management_summary": {
+      "source": "draft_from_confirmed_fields",
+      "field": "energy.management_summary",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true,
+      "fields": [
+        "energy_schedule",
+        "energy_season_combination",
+        "energy_chiller_adjust",
+        "energy_pump_adjust"
+      ]
+    },
+    "energy.pain_body_1": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.pain_body_1",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.pain_body_2": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.pain_body_2",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.pain_title_1": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.pain_title_1",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.pain_title_2": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.pain_title_2",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.reuse_conclusion": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.reuse_conclusion",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.reuse_system": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.reuse_system",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.scope": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy_scope",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.strategy_1": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.strategy_1",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.strategy_2": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.strategy_2",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.system_integrity": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.system_integrity",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "energy.system_issues": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "energy.system_issues",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "project.address": {
+      "source": "confirmed_project_field",
+      "field": "site_address"
+    },
+    "project.basic_summary": {
+      "source": "confirmed_fact_or_approved_draft",
+      "field": "project.basic_summary",
+      "missingPolicy": "pending_or_omit",
+      "requiresAdapter": true
+    },
+    "project.building_area": {
+      "source": "confirmed_project_field",
+      "field": "building_area"
+    },
+    "project.land_area": {
+      "source": "confirmed_project_field",
+      "field": "land_area"
+    },
+    "project.name": {
+      "source": "confirmed_project_field",
+      "field": "project_name"
+    },
+    "rate": {
+      "source": "approved_assumption",
+      "field": "energy_savings_assumptions",
+      "display": "百分比或区间"
+    },
+    "row.area": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "area"
+    },
+    "row.baseline": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "baseline"
+    },
+    "row.brand": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "brand"
+    },
+    "row.building": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "building"
+    },
+    "row.cooling_kw": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "cooling_kw"
+    },
+    "row.equipment": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "equipment"
+    },
+    "row.frequency": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "frequency"
+    },
+    "row.index": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "index"
+    },
+    "row.power_kw": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "power_kw"
+    },
+    "row.quantity": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "quantity"
+    },
+    "row.remark": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "remark"
+    },
+    "row.saved_cost": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "saved_cost"
+    },
+    "row.saved_kwh": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "saved_kwh"
+    },
+    "row.saving_rate": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "saving_rate"
+    },
+    "row.scope": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "scope"
+    },
+    "row.station": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "station"
+    },
+    "row.tariff": {
+      "source": "repeat_collection",
+      "context": "equipment_or_forecast",
+      "field": "tariff"
+    }
+  },
+  "sourceArchive": "reference.pptx",
+  "displayConversions": {
+    "row.baseline": {
+      "inputUnit": "kWh",
+      "displayUnit": "万kWh",
+      "divideBy": 10000
+    },
+    "row.saved_kwh": {
+      "inputUnit": "kWh",
+      "displayUnit": "万kWh",
+      "divideBy": 10000
+    },
+    "row.tariff": {
+      "inputUnit": "元/kWh",
+      "displayUnit": "元/kWh"
+    },
+    "row.saved_cost": {
+      "inputUnit": "元",
+      "displayUnit": "万元",
+      "divideBy": 10000
+    },
+    "cost": {
+      "inputUnit": "元",
+      "displayUnit": "万元",
+      "divideBy": 10000,
+      "includeUnitInText": true
+    },
+    "rate": {
+      "input": "fraction_or_approved_range",
+      "display": "percent"
+    }
+  },
+  "sourceArchiveDistribution": "local_only_excluded_from_git"
+}

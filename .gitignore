@@ -26,6 +26,7 @@ workbench/*.log
 # Private/raw input media and local source documents
 record-test/
 资料输入区/*.xlsx
+workbench/templates/proposal_ppt/energy/reference.pptx
 
 # Local backups
 *.legacy-backup

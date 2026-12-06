@@ -1,0 +1,226 @@
+{
+  "status": "proposal_not_published",
+  "currentEnergyFieldCount": 67,
+  "items": [
+    {
+      "priority": "P0",
+      "key": "energy_scope",
+      "label": "本次改造与供冷范围",
+      "category": "踏勘事实",
+      "suggestedType": "表格：冷站、楼栋/区域、用途、楼层、供冷面积、是否纳入本次",
+      "existingCoverage": "energy_supply_scope、energy_station_survey，部分覆盖",
+      "sourceSlides": "2、3、17",
+      "reason": "现有供冷描述和设备位置不能明确本次改造边界及分区面积。",
+      "implementation": "2026-12-06已按用户确认新增选填字段；多行文本/系统多选，不代表原建议中的全部结构化子字段已实现。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_consumption_history",
+      "label": "历史能耗记录",
+      "category": "踏勘事实",
+      "suggestedType": "表格：冷站/区域、计量边界、开始/结束日期、电量kWh、电费元、数据来源",
+      "existingCoverage": "无",
+      "sourceSlides": "5、17",
+      "reason": "建议连续12个月，能提供两年则支持同比；不能只填年费是否大于100万元。",
+      "implementation": "2026-12-06已按用户确认新增选填字段；多行文本/系统多选，不代表原建议中的全部结构化子字段已实现。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_metering_boundary",
+      "label": "计量与基准口径",
+      "category": "踏勘事实",
+      "suggestedType": "文本/枚举：独立计量、分摊估算、包含设备、缺失时段、校准方式",
+      "existingCoverage": "无",
+      "sourceSlides": "5、17",
+      "reason": "区分冷站全系统、仅主机、冷却侧、末端用电等不同口径。",
+      "implementation": "2026-12-06已按用户确认新增选填字段；多行文本/系统多选，不代表原建议中的全部结构化子字段已实现。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_tariff",
+      "label": "电价及计费规则",
+      "category": "踏勘事实",
+      "suggestedType": "平均电价元/kWh及适用期；分时电价时补峰平谷时段/单价",
+      "existingCoverage": "energy_fee_charging，部分覆盖",
+      "sourceSlides": "17",
+      "reason": "租户收费方式不等于购电单价；现有字段不能直接用于收益计算。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_automation_systems",
+      "label": "能源相关BA/BMS/IBMS系统",
+      "category": "踏勘事实",
+      "suggestedType": "枚举/表格：系统类型、品牌版本、服务商、运行状态、关联冷站",
+      "existingCoverage": "能源中缺失；设备管家有automation_systems但为专属字段",
+      "sourceSlides": "4、9",
+      "reason": "单独有系统，不代表系统正常或可接入；能源字段中energy_system_types只有部分VRV选项提到BA。",
+      "implementation": "2026-12-06已按用户确认新增选填字段；多行文本/系统多选，不代表原建议中的全部结构化子字段已实现。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_integration_interfaces",
+      "label": "现有系统接入条件",
+      "category": "踏勘事实",
+      "suggestedType": "表格：系统/设备、协议、接口授权、网关、开放点表、读写权限、联系人",
+      "existingCoverage": "net_*只覆盖通用网络，部分覆盖",
+      "sourceSlides": "4、9",
+      "reason": "视频路数/NVR及网络通达不构成能源设备协议和控制接口可用证明。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_control_points",
+      "label": "采集点及控制点现状",
+      "category": "踏勘事实",
+      "suggestedType": "表格：冷站/设备、测点、在线/精度、可读/可写、控制方式、变频可调、故障情况",
+      "existingCoverage": "energy_equipment_list.freq_type及访谈，部分覆盖",
+      "sourceSlides": "4、9、10",
+      "reason": "需温度、压力、流量、电量、冷量等测点及启停/频率/阀门控制点。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_savings_assumptions",
+      "label": "节能率与测算假设",
+      "category": "方案设计输入",
+      "suggestedType": "表格：区域/冷站、适用基准、下限/中值/上限、依据、评估人、确认状态",
+      "existingCoverage": "无",
+      "sourceSlides": "17",
+      "reason": "由工程评估确认；原稿8–15%和表格10%不能成为所有项目默认值。",
+      "implementation": "2026-12-06已按用户确认新增选填字段；多行文本/系统多选，不代表原建议中的全部结构化子字段已实现。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_architecture_asset",
+      "label": "已确认能源系统架构",
+      "category": "方案设计输入",
+      "suggestedType": "经批准的可编辑PPT页/图及版本、利旧/新增范围、确认人",
+      "existingCoverage": "无",
+      "sourceSlides": "9",
+      "reason": "原稿明确为人工设计部分；原示意不能直接作为所有项目的实施架构。"
+    },
+    {
+      "priority": "P0",
+      "key": "energy_reuse_and_renovation",
+      "label": "利旧与新增设备清单",
+      "category": "方案设计输入",
+      "suggestedType": "表格：设备/点位、利旧/新增/更换、数量、接口、供电布线、依据及确认人",
+      "existingCoverage": "设备台账和网络条件，部分覆盖",
+      "sourceSlides": "4、9",
+      "reason": "设备数量不能替代工程利旧判断；记录分期方案及改造边界。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_building_profile",
+      "label": "项目构成与楼栋概况",
+      "category": "踏勘事实",
+      "suggestedType": "表格：楼栋/业态、用途、面积、供冷范围、项目简介及现场照片",
+      "existingCoverage": "公共业态/地址/占地/建面已覆盖，构成及照片缺失",
+      "sourceSlides": "2",
+      "reason": "项目基础概况不包含需求；图片需来源和使用权限。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_operating_schedule",
+      "label": "分冷站/区域/季节运行时间",
+      "category": "踏勘事实",
+      "suggestedType": "表格：冷站、季节、工作日/节假日、起止时刻、启停方式、例外",
+      "existingCoverage": "energy_schedule，文本已覆盖",
+      "sourceSlides": "3、5",
+      "reason": "属于现有字段结构化增强，不是完全缺少。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_equipment_combination",
+      "label": "分季节与负荷设备组合",
+      "category": "踏勘事实",
+      "suggestedType": "表格：冷站、季节/负荷、主机/泵/塔运行数量、切换条件",
+      "existingCoverage": "energy_season_combination，文本已覆盖",
+      "sourceSlides": "3、8",
+      "reason": "文本可人工组织，自动生成多冷站方案需要清晰的归属关系。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_fault_evidence",
+      "label": "系统使用与故障证据",
+      "category": "踏勘事实",
+      "suggestedType": "现场截图/测点导出/故障记录，时间、对象、影响、来源",
+      "existingCoverage": "energy_complaints、energy_other_difficulties，部分覆盖",
+      "sourceSlides": "4、6",
+      "reason": "已有自由文本不保证包含掉线、传感器误差、执行器故障等证据。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_comfort_constraints",
+      "label": "舒适度及运行约束",
+      "category": "踏勘事实",
+      "suggestedType": "温湿度目标、营业时段、关键区域、允许停机窗口、投诉位置",
+      "existingCoverage": "energy_complaints、energy_terminal_management，部分覆盖",
+      "sourceSlides": "8、9、17",
+      "reason": "优化节能需保留服务约束，不能只用电量作为目标。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_project_pain_points",
+      "label": "经确认的能源痛点摘要",
+      "category": "AI组织后确认",
+      "suggestedType": "结构化摘要，每条关联访谈/测量证据",
+      "existingCoverage": "多项energy_*访谈已覆盖，需整理",
+      "sourceSlides": "6、8",
+      "reason": "不是新增现场问题；可由已有资料生成草稿，不能预设系统孤岛或传感器不足。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_implementation_phases",
+      "label": "方案选配与实施阶段",
+      "category": "方案设计输入",
+      "suggestedType": "诊断/智控范围、阶段目标、依赖条件、确认人",
+      "existingCoverage": "expected_launch仅有期望日期",
+      "sourceSlides": "8、9",
+      "reason": "第一阶段诊断、第二阶段智控是可选建议，不是每个项目固定策略。"
+    },
+    {
+      "priority": "P1",
+      "key": "energy_baseline_adjustment",
+      "label": "节能验收及基准调整方法",
+      "category": "方案设计输入",
+      "suggestedType": "相似日/开关策略/其他，天气、负荷、营业时长归一方式和周期",
+      "existingCoverage": "无",
+      "sourceSlides": "17、案例部分",
+      "reason": "案例的验证方法不能不经确认就成为本项目的验收约定。"
+    },
+    {
+      "priority": "P2",
+      "key": "energy_investment_terms",
+      "label": "投资与收益分配条件",
+      "category": "方案设计输入",
+      "suggestedType": "改造投资、运维费、收益分成、合同期、测量边界",
+      "existingCoverage": "has_budget、procurement，部分覆盖",
+      "sourceSlides": "原稿未含ROI页",
+      "reason": "用于后续增加回收期/合作模式页；不是本版收益页的硬性必填。"
+    },
+    {
+      "priority": "P2",
+      "key": "energy_runtime_observations",
+      "label": "运行与环境时序数据",
+      "category": "踏勘事实",
+      "suggestedType": "时间戳、室外温湿度/焓值、负荷、设备组合、运行时长、电量",
+      "existingCoverage": "无",
+      "sourceSlides": "诊断及验证增强",
+      "reason": "用于校准模型、相似日验证，不必把所有数据点做成网页单字段。"
+    }
+  ],
+  "computedNotSurveyFields": [
+    "annual_energy_kwh",
+    "annual_savings_kwh",
+    "annual_savings_yuan",
+    "weighted_savings_rate",
+    "payback_years"
+  ],
+  "caseLibraryNotSurveyFields": [
+    "case_identity",
+    "case_photos",
+    "case_savings_rate",
+    "case_verification_records",
+    "case_approval"
+  ],
+  "fieldUpdateVersion": "catalog-1 / disk 0.6.0"
+}
