@@ -1,12 +1,13 @@
 {
-  "template_version": "0.5.0",
+  "template_version": "0.5.1",
   "product_type": "asset_butler",
   "note": "来源：灵石资产管家（SpaceUp）客户信息收集飞书表单（2026-10-09读取）。保留原表单问题及8个必填项；项目名称复用公共字段但为选填。提交时间在新增产品时自动记录北京时间，可人工调整。需求文件先记录文件名/共享链接；通用附件上传待另行扩展。产出物清单待确认，目前仅用客户调研结果验证闭环。原表单中的价格描述仅保留为背景提示，不构成报价规则。 决策地图及特殊要求接入公共配置；上线时间沿用 asset_launch_time，归入决策地图，不重复采集。 2026-11-05按人工审核稿同步三大部分及字段变更。",
   "packs": [
     "common_project",
     "asset_survey",
     "common_decision",
-    "common_requirements"
+    "common_requirements",
+    "common_network_survey"
   ],
   "group_order": [
     "asset_customer",
@@ -15,7 +16,8 @@
     "asset_needs",
     "asset_purchase",
     "decision",
-    "special"
+    "special",
+    "network_survey"
   ],
   "group_overrides": {
     "basic": {
@@ -87,6 +89,45 @@
             "compliance",
             "highlights",
             "procurement"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pre_network",
+      "name": "前期网络踏勘",
+      "groups": [
+        {
+          "key": "network_survey",
+          "name": "网络接入与视频条件",
+          "fields": [
+            "net_engineer",
+            "net_phone",
+            "net_mode",
+            "net_location",
+            "net_internet",
+            "net_internet_other",
+            "net_terminal",
+            "net_smart_distance",
+            "net_smart_connected",
+            "net_smart_route",
+            "net_smart_floor",
+            "net_wan_distance",
+            "net_wan_connected",
+            "net_wan_route",
+            "net_wan_floor",
+            "net_pc_distance",
+            "net_pc_connected",
+            "net_pc_route",
+            "net_pc_floor",
+            "net_restrictions",
+            "net_restriction_details",
+            "net_scope",
+            "net_channels",
+            "net_nvrs",
+            "net_expansion",
+            "net_segments",
+            "net_final"
           ]
         }
       ]

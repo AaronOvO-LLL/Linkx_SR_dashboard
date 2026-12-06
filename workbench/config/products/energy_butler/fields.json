@@ -1,5 +1,5 @@
 {
-  "template_version": "0.5.0",
+  "template_version": "0.5.1",
   "product_type": "energy_butler",
   "packs": [
     "common_project",
@@ -7,7 +7,8 @@
     "common_property",
     "energy_survey",
     "common_decision",
-    "common_requirements"
+    "common_requirements",
+    "common_network_survey"
   ],
   "group_order": [
     "basic",
@@ -17,7 +18,8 @@
     "energy_equipment",
     "energy_operation",
     "decision",
-    "special"
+    "special",
+    "network_survey"
   ],
   "overrides": {
     "energy_fee_over_1m": {
@@ -98,6 +100,45 @@
             "compliance",
             "highlights",
             "procurement"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pre_network",
+      "name": "前期网络踏勘",
+      "groups": [
+        {
+          "key": "network_survey",
+          "name": "网络接入与视频条件",
+          "fields": [
+            "net_engineer",
+            "net_phone",
+            "net_mode",
+            "net_location",
+            "net_internet",
+            "net_internet_other",
+            "net_terminal",
+            "net_smart_distance",
+            "net_smart_connected",
+            "net_smart_route",
+            "net_smart_floor",
+            "net_wan_distance",
+            "net_wan_connected",
+            "net_wan_route",
+            "net_wan_floor",
+            "net_pc_distance",
+            "net_pc_connected",
+            "net_pc_route",
+            "net_pc_floor",
+            "net_restrictions",
+            "net_restriction_details",
+            "net_scope",
+            "net_channels",
+            "net_nvrs",
+            "net_expansion",
+            "net_segments",
+            "net_final"
           ]
         }
       ]
