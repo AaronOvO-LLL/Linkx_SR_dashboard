@@ -22,7 +22,7 @@
 </head>
 <body>
 <main>
-  <div>{{ product.name }} v{{ product.version }} · 字段模板 v{{ field_version }}</div>
+  <div>{{ product.name }} v{{ app_cfg.version }} · 字段模板 v{{ field_version }}</div>
   <h1>踏勘条件及问题指引（供踏勘时备查）</h1>
   <p>逐项核对后勾选销项。遇到多个房间、冷站或位置时，请对每处分别核实。勾选进度保存在当前浏览器中。</p>
   {% if not download %}<nav aria-label="指引操作"><a href="{{ url_for('survey_guide', pp_id=pp_id, download=1) }}">下载 HTML（可离线查看）</a></nav>{% endif %}

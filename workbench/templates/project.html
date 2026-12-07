@@ -102,7 +102,7 @@
   <div class="prod-grid">
     {% for pp in pps %}
     <div class="prod">
-      <h4>{{ pp.cfg.name }} <span class="tag blue">v{{ pp.cfg.version }}</span></h4>
+      <h4>{{ pp.cfg.name }} <span class="tag blue">v{{ app_cfg.version }}</span></h4>
       <p>{{ pp.cfg.short_desc }}</p>
       <div class="proj-prog" style="margin-top:10px">
         <div class="bar" style="flex:1"><i style="width:{{ pp.progress }}%"></i></div>

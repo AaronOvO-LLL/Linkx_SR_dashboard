@@ -6,7 +6,7 @@
 <div class="page-head">
   <a class="btn gray sm" href="{{ url_for('project_detail', pid=project.id) }}">← 返回项目概览</a>
   <h2>{{ project.name }} · {{ product.name }}</h2>
-  <span class="tag blue">v{{ product.version }}</span>
+  <span class="tag blue">v{{ app_cfg.version }}</span>
 </div>
 
 {% include '_input_modes.html' %}
