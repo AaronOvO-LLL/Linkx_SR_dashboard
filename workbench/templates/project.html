@@ -163,6 +163,9 @@
   <h2>方案生成</h2>
   <p class="sub">选择本次纳入方案的管家，生成一份完整的项目 PPT，包含项目概况、建设现状、总体架构、所选管家内容及交付范围。</p>
   <p class="hint">必填资料已确认且校验通过后可选；资料不足的管家请先补充调研信息。可选资料未填写时，方案中会标注“待确认”。</p>
+  {% if proposal_options|selectattr('product_type', 'equalto', 'energy_butler')|list %}
+  <p class="hint">能源方案包含设备清单、运行与能耗现状及标准能力介绍；收益预测、项目能源架构和案例页尚待工程审核，暂不纳入本次生成。</p>
+  {% endif %}
   <form method="post" action="{{ url_for('project_proposal_download', pid=project.id) }}" id="project-proposal-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% for option in proposal_options %}

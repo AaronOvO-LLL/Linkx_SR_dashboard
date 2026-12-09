@@ -56,6 +56,21 @@ server.stderr.on('data', chunk => { stderr += chunk; });
       assert.equal(result.status(), 200, await result.text());
     }
     await page.goto(review(metadata.safety));
+    for (const [key, options] of Object.entries({
+      project_video_status: ['多轮多品牌建成', '部分覆盖存在盲区'],
+      project_fire_status: ['已经具备智慧消防系统', '已经接入城市消防远程监控系统'],
+      project_energy_status: ['已有BA系统', '已有IBMS系统', '带故障使用']
+    })) {
+      const field = page.locator('.choice-field[data-key="' + key + '"]');
+      for (const option of options) {
+        const saved = page.waitForResponse(r => r.url().endsWith('/field') && r.request().postDataJSON().key === key);
+        await field.getByLabel(option, { exact: true }).check();
+        assert.equal((await saved).status(), 200);
+      }
+      await page.reload();
+      assert.deepEqual(await field.locator('input:checked').evaluateAll(xs => xs.map(x => x.value)), options);
+    }
+    console.log('PASS: all three information status fields autosave multiple choices and survive refresh');
     assert.equal(await page.locator('[data-shared-conflict]').count(), 2);
     await page.locator('[data-shared-conflict="contract_years"]').screenshot({ path: path.join(output, 'shared-conflict-desktop.png') });
     await save('project_name', '浏览器共享项目');

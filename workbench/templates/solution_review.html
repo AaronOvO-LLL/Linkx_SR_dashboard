@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}方案评审 · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="btn gray sm" href="{{ url_for('projects', view='archived' if project.archived else 'active') }}">← 返回项目中心</a>
+  <h2>{{ project.name }} · 方案评审</h2>
+</div>
+
+{% if review_error %}<div class="flash warn" role="alert">{{ review_error }}</div>{% endif %}
+
+{% for product in products %}
+<details class="card solution-review-product" {% if loop.first %}open{% endif %}>
+  <summary>
+    <strong>{{ product.name }}</strong>
+    {% if product.label %}<span class="tag {{ product.color }}">{{ product.label }}</span>{% endif %}
+  </summary>
+  {% with groups=product.groups, section_id_prefix=product.id ~ '-section-' %}
+    {% include '_generation_preview_fields.html' %}
+  {% endwith %}
+  {% if not review_error %}
+  <form method="post" class="btn-row" aria-label="{{ product.name }}评审结论">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <input type="hidden" name="review_token" value="{{ product.token }}">
+    <button class="btn" name="decision" value="approved">{{ decisions.approved[0] }}</button>
+    <button class="btn ghost" name="decision" value="changes_requested">{{ decisions.changes_requested[0] }}</button>
+    <button class="btn danger" name="decision" value="rejected">{{ decisions.rejected[0] }}</button>
+  </form>
+  {% endif %}
+</details>
+{% else %}
+<div class="card">尚未选择产品</div>
+{% endfor %}
+{% endblock %}

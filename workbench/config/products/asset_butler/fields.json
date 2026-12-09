@@ -1,5 +1,5 @@
 {
-  "template_version": "0.5.1",
+  "template_version": "0.5.2",
   "product_type": "asset_butler",
   "note": "来源：灵石资产管家（SpaceUp）客户信息收集飞书表单（2026-10-09读取）。保留原表单问题及8个必填项；项目名称复用公共字段但为选填。提交时间在新增产品时自动记录北京时间，可人工调整。需求文件先记录文件名/共享链接；通用附件上传待另行扩展。产出物清单待确认，目前仅用客户调研结果验证闭环。原表单中的价格描述仅保留为背景提示，不构成报价规则。 决策地图及特殊要求接入公共配置；上线时间沿用 asset_launch_time，归入决策地图，不重复采集。 2026-11-05按人工审核稿同步三大部分及字段变更。",
   "packs": [
@@ -62,7 +62,10 @@
           "fields": [
             "asset_customer_name",
             "asset_customer_city",
-            "project_name"
+            "project_name",
+            "project_video_status",
+            "project_fire_status",
+            "project_energy_status"
           ]
         },
         {

@@ -45,7 +45,22 @@ def _row():
 
 def published_products():
     row = _row()
-    return json.loads(row['published_json']) if row else None
+    if not row:
+        return None
+    products = json.loads(row['published_json'])
+    # 方案装配能力随部署代码发布，字段发布记录及历史字段快照保持原样。
+    from .config import disk_products
+    seeds = {p['product_type']: p for p in disk_products()}
+    for product in products:
+        seed = seeds.get(product['product_type'])
+        if seed is None:
+            continue
+        capabilities = [c for c in product.get('capabilities', []) if c != 'proposal_ppt']
+        if 'proposal_ppt' in seed.get('capabilities', []):
+            capabilities.append('proposal_ppt')
+        product['capabilities'] = capabilities
+        product['proposal_ppt'] = copy.deepcopy(seed.get('proposal_ppt', {}))
+    return products
 
 
 def published_product(key):

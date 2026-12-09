@@ -211,8 +211,11 @@ def add_images(root, relationships, placeholder, images):
         ET.SubElement(geometry, tag('a', 'avLst'))
 
 
-def render_package(source, slides, extra_parts=None):
-    """每项为 (源页路径, 编辑后根元素, 编辑后关系)。只写入可达部件。"""
+def render_package(source, slides, extra_parts=None, *, allow_template_tokens=False):
+    """每项为 (源页路径, 编辑后根元素, 编辑后关系)。只写入可达部件。
+
+    allow_template_tokens 仅供离线构建模板；业务生成保持默认并拒绝未填标记。
+    """
     replacements = {}
     extra_parts = extra_parts or {}
     presentation = ET.fromstring(source.read('ppt/presentation.xml'))
@@ -225,7 +228,8 @@ def render_package(source, slides, extra_parts=None):
             presentation.remove(child)
     listing = presentation.find('p:sldIdLst', NS)
     listing.clear()
-    next_id = 1 + max(int(rel.get('Id')[3:]) for rel in relations)
+    next_id = 1 + max((int(rel.get('Id')[3:]) for rel in relations
+                       if re.fullmatch(r'rId\d+', rel.get('Id', ''))), default=0)
     for index, (part, root, rels) in enumerate(slides):
         tree = root.find('p:cSld/p:spTree', NS)
         for shape in list(tree):
@@ -234,7 +238,13 @@ def render_package(source, slides, extra_parts=None):
         for rel in list(rels):
             if rel.get('Type').rsplit('/', 1)[-1] in ('notesSlide', 'tags'):
                 rels.remove(rel)
-        if TOKEN.search(text_of(root)) or '[[INSERT:' in text_of(root):
+        # 删除标签部件时同步清理正文引用，否则 PowerPoint 会拒绝打开含标签的原生页。
+        for tags in root.findall('.//p:tags', NS):
+            parent = tags.getparent()
+            parent.remove(tags)
+            if not len(parent) and parent.tag == tag('p', 'custDataLst'):
+                parent.getparent().remove(parent)
+        if not allow_template_tokens and (TOKEN.search(text_of(root)) or '[[INSERT:' in text_of(root)):
             raise ValueError('方案仍有未填充的模板标记。')
         target = f'ppt/slides/proposal{index + 1}.xml'
         replacements[target] = xml(root)
@@ -296,5 +306,71 @@ def render_package(source, slides, extra_parts=None):
         output.writestr('[Content_Types].xml', xml(content_types))
         for part in sorted(keep):
             output.writestr(part, replacements[part] if part in replacements else source.read(part))
+    stream.seek(0)
+    return stream
+
+
+def merge_template(base, addition, prefix):
+    """合入受信模板的原生部件，重映射全部关系，保留各自的母版与主题。"""
+    def renamed(part):
+        return posixpath.join(posixpath.dirname(part), prefix + posixpath.basename(part))
+
+    parts = {name: base.read(name) for name in base.namelist()}
+    imported = {}
+    for name in addition.namelist():
+        if name == '[Content_Types].xml' or name.endswith('/'):
+            continue
+        if name.endswith('.rels'):
+            original = '' if name == '_rels/.rels' else name.replace('/_rels/', '/')[:-5]
+            if not original:
+                continue
+            target_part = renamed(original)
+            root = ET.fromstring(addition.read(name))
+            for rel in root:
+                if rel.get('TargetMode') != 'External':
+                    rel.set('Target', posixpath.relpath(renamed(resolve(original, rel.get('Target'))),
+                                                      posixpath.dirname(target_part)))
+            imported[rels_path(target_part)] = xml(root)
+        else:
+            imported[renamed(name)] = addition.read(name)
+    if parts.keys() & imported.keys():
+        raise ValueError('方案模板部件名称冲突。')
+    parts.update(imported)
+    types = ET.fromstring(parts['[Content_Types].xml'])
+    extra_types = ET.fromstring(addition.read('[Content_Types].xml'))
+    defaults = {item.get('Extension'): item.get('ContentType') for item in extra_types if item.get('Extension')}
+    overrides = {item.get('PartName').lstrip('/'): item.get('ContentType')
+                 for item in extra_types if item.get('PartName')}
+    for name in addition.namelist():
+        if name.endswith(('.rels', '/')) or name == '[Content_Types].xml':
+            continue
+        content_type = overrides.get(name) or defaults.get(name.rsplit('.', 1)[-1])
+        ET.SubElement(types, tag('ct', 'Override'), PartName='/' + renamed(name), ContentType=content_type)
+    presentation = ET.fromstring(parts['ppt/presentation.xml'])
+    rels = ET.fromstring(parts['ppt/_rels/presentation.xml.rels'])
+    extra_presentation = ET.fromstring(addition.read('ppt/presentation.xml'))
+    extra_rels = ET.fromstring(addition.read('ppt/_rels/presentation.xml.rels'))
+    base_size, extra_size = presentation.find('p:sldSz', NS), extra_presentation.find('p:sldSz', NS)
+    if any(base_size.get(key) != extra_size.get(key) for key in ('cx', 'cy')):
+        raise ValueError('方案模板画布尺寸不一致。')
+    targets = {rel.get('Id'): renamed(resolve('ppt/presentation.xml', rel.get('Target'))) for rel in extra_rels}
+    used = {rel.get('Id') for rel in rels}
+    for kind, child in (('slideMaster', 'sldMasterId'), ('slide', 'sldId')):
+        listing = presentation.find('p:' + child + 'Lst', NS)
+        for entry in extra_presentation.find('p:' + child + 'Lst', NS):
+            ref = prefix + entry.get(tag('r', 'id'))
+            while ref in used:
+                ref += '_'
+            used.add(ref)
+            ET.SubElement(rels, tag('rel', 'Relationship'), Id=ref, Type=NS['r'] + '/' + kind,
+                          Target=posixpath.relpath(targets[entry.get(tag('r', 'id'))], 'ppt'))
+            ET.SubElement(listing, tag('p', child), {'id': str(256 + len(listing)), tag('r', 'id'): ref})
+    parts['ppt/presentation.xml'] = xml(presentation)
+    parts['ppt/_rels/presentation.xml.rels'] = xml(rels)
+    parts['[Content_Types].xml'] = xml(types)
+    stream = BytesIO()
+    with ZipFile(stream, 'w', ZIP_DEFLATED) as output:
+        for name, data in parts.items():
+            output.writestr(name, data)
     stream.seek(0)
     return stream

@@ -124,3 +124,4 @@ input[type=file]{width:100%}
   .segment-list{max-height:320px}
   .preview-box{padding:14px;max-height:none}
 }
+.choice-option-group{flex-basis:100%;font-weight:600;margin-top:6px}

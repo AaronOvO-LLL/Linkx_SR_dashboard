@@ -1,6 +1,6 @@
 {
-  "templateVersion": "0.1.0",
-  "status": "draft_ready_not_published",
+  "templateVersion": "0.4.0",
+  "status": "published",
   "product": "energy_butler",
   "templateFile": "energy.pptx",
   "sourceFile": "【方案】-能源-世纪汇-20261202.pptx",
@@ -20,22 +20,34 @@
       "sourceSlide": 1,
       "type": "dynamic",
       "tokens": [
-        "project.name"
+        "project.name",
+        "proposal.month"
       ],
-      "defaultInclude": true
+      "defaultInclude": true,
+      "sharedTemplate": "cover.pptx"
     },
     {
       "id": "energy.project",
       "sourceSlide": 2,
       "type": "dynamic",
       "tokens": [
-        "energy.scope",
-        "project.address",
-        "project.basic_summary",
-        "project.building_area",
-        "project.land_area"
+        "project.name",
+        "overview.site_address",
+        "overview.business_type",
+        "overview.building_area",
+        "overview.project_owner",
+        "overview.fee_mode",
+        "overview.mgmt_scope",
+        "overview.project_fire_status",
+        "overview.video_construction",
+        "overview.video_coverage",
+        "overview.energy_systems",
+        "overview.energy_usage"
       ],
-      "defaultInclude": true
+      "defaultInclude": true,
+      "sharedLayout": "project",
+      "adapter": "services.project_overview",
+      "materializedInTemplate": true
     },
     {
       "id": "energy.equipment",
@@ -83,6 +95,7 @@
         "notEmpty": true,
         "excludeValues": [
           "无",
+          "未建设",
           "待确认"
         ]
       }
@@ -287,13 +300,14 @@
   "policy": {
     "retainNativeParts": true,
     "unknownFacts": "pending_or_omit",
-    "enableInProjectGenerator": false,
+    "enableInProjectGenerator": true,
     "projectOverview": "reuse_project_shared_chapter",
     "coverAndDividers": "omit_when_embedded_in_project_deck",
     "sourceProjectImages": "removed",
     "architecture": "engineer_approved_native_slide",
     "cases": "approved_library_only",
-    "forecast": "computed_from_confirmed_inputs_not_default_10_percent"
+    "forecast": "computed_from_confirmed_inputs_not_default_10_percent",
+    "approvalPages": "omitted_until_approval_workflow_available"
   },
   "formulas": {
     "saved_kwh": "baseline_kwh * savings_rate",
@@ -565,5 +579,14 @@
       "display": "percent"
     }
   },
-  "sourceArchiveDistribution": "local_only_excluded_from_git"
+  "sourceArchiveDistribution": "local_only_excluded_from_git",
+  "bodyHeader": {
+    "prefix": "能源管家 | ",
+    "font": "微软雅黑",
+    "sizePt": 25,
+    "bold": true,
+    "reference": "共用项目特点页页眉",
+    "editable": true,
+    "artwork": "共用原生箭头、品牌标志及分隔线"
+  }
 }

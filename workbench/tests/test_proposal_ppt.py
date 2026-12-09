@@ -139,11 +139,9 @@ class ProposalPptTests(unittest.TestCase):
         with self.export(data) as deck:
             slides = self.slides(deck)
             keys = [self.key(root) for root in slides]
-            self.assertEqual(len(slides), 14)
-            self.assertEqual(keys[keys.index('project') + 1], 'project.smart_status')
-            status = next(root for root in slides if self.key(root) == 'project.smart_status')
-            self.assertIn('已有网络摄像头', self.text(status))
-            self.assertIn('待确认', self.text(status))
+            self.assertEqual(len(slides), 13)
+            self.assertEqual(keys[keys.index('project') + 1], 'architecture')
+            self.assertNotIn('project.smart_status', keys)
             all_text = ''.join(self.text(root) for root in slides)
             self.assertNotIn('各学院', all_text)
             self.assertNotIn('9号楼', all_text)
@@ -153,6 +151,32 @@ class ProposalPptTests(unittest.TestCase):
             architecture = next(root for root in slides if self.key(root) == 'architecture')
             self.assertNotIn('消防', self.text(architecture))
             self.assertNotIn('驾驶舱', self.text(architecture))
+
+    def test_all_product_decks_use_editable_shared_reference_cover(self):
+        from services import energy_proposal
+        for products in (['safety_butler'], ['fire_butler'], ['energy_butler'],
+                         ['safety_butler', 'fire_butler', 'energy_butler']):
+            with self.subTest(products=products):
+                draft, errors = proposal_ppt.read_form(self.form())
+                self.assertFalse(errors)
+                draft['products'] = products
+                draft['sections'] = ['analysis', 'delivery']
+                if 'energy_butler' in products:
+                    draft['energy'] = dict(values={}, rows=[], automation=False)
+                with ZipFile(proposal_ppt.generate(draft)) as deck:
+                    pages = self.slides(deck)
+                    self.assertEqual([self.key(p) for p in pages[:3]], ['cover', 'project', 'architecture'])
+                    self.assertNotIn('project.smart_status', [self.key(p) for p in pages])
+                    root = pages[0]
+                    self.assertEqual(self.key(root), 'cover')
+                    self.assertIn('测试 & 园区', self.text(root))
+                    self.assertIn('灵石系统-方案汇报', self.text(root))
+                    self.assertNotIn('行政学院', self.text(root))
+                    self.assertNotIn('{{', self.text(root))
+                    names = [node.get('name') for node in root.findall('.//p:cNvPr', proposal_ppt.NS)]
+                    self.assertIn('field.cover.title', names)
+                    self.assertIn('field.cover.month', names)
+                    self.assertTrue(any(name.startswith('ppt/media/brand_') for name in deck.namelist()))
 
     def test_legacy_rows_merge_to_one_location_with_multiple_images(self):
         data = self.form()

@@ -7,12 +7,14 @@ from core.config import field_map, product_config
 from core.field_conditions import required_now
 from core.network_survey import field_active
 from core.validate import validate
-from services import proposal_ppt
+from services import proposal_ppt, energy_proposal
 
 
 def options(project_id):
     with proposal_ppt.CONFIG.open(encoding='utf-8') as stream:
         supported = {item.get('product') for item in json.load(stream)['slides']}
+    if energy_proposal.enabled():
+        supported.add(energy_proposal.PRODUCT_TYPE)
     result = []
     for pp in repo.list_products(project_id):
         cfg = product_config(pp['product_type'])
@@ -51,6 +53,9 @@ def build(project, selection):
     primary = next((item for item in selected if item['product_type'] == proposal_ppt.PRODUCT_TYPE), selected[0])
     draft = proposal_ppt.defaults(primary, project)
     draft['products'] = [item['product_type'] for item in selected]
+    energy = next((item for item in selected if item['product_type'] == energy_proposal.PRODUCT_TYPE), None)
+    if energy:
+        draft['energy'] = energy_proposal.defaults(energy)
     draft['sections'] = ['analysis', 'delivery']
     # 摘要页控制长度，完整踏勘记录仍由调研 Excel 保留。
     for key in proposal_ppt.TEXT_FIELDS:

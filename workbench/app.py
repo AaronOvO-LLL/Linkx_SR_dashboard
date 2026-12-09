@@ -36,6 +36,7 @@ from services import audio as audio_service  # noqa: E402
 from services import agent_chat  # noqa: E402
 from services import proposal_ppt  # noqa: E402
 from services import project_proposal  # noqa: E402
+from services import solution_review  # noqa: E402
 from core import product_catalog  # noqa: E402
 
 CFG = app_config()
@@ -563,10 +564,41 @@ def projects():
             rows = [p for p in rows if kw in p['name'] or kw in p['customer_name']]
     else:
         rows = repo.list_projects(dept['key'], kw, archived=False, user=current_user())
-    rows = [repo.decorate_project(x) for x in rows]
+    for row in rows:
+        row['products'] = [solution_review.product_state(pp) for pp in repo.list_products(row['id'])]
     catalog = [p for p in list_products() if p.get('status') == 'active']
     return render_template('projects.html', rows=rows, kw=kw, view=view,
-                           categories=repo.PROJECT_CATEGORIES, catalog=catalog)
+                           categories=repo.PROJECT_CATEGORIES, catalog=catalog, stages=solution_review.STAGES)
+
+
+@app.post('/projects/<pid>/solution-review')
+def project_solution_review(pid):
+    reviewer = current_user()
+    if not reviewer or reviewer['role'] != 'dept_admin':
+        abort(403)
+    project = load_project(pid)
+    if project['dept_key'] != reviewer['dept_key']:
+        abort(403)
+    if project['deleted']:
+        abort(404)
+
+    products = [solution_review.product_state(pp, include_preview=True) for pp in repo.list_products(pid)]
+    decisions = solution_review.DECISIONS
+    decision = request.form.get('decision')
+    error = None
+    if decision is not None:
+        if decision not in decisions:
+            abort(400)
+        state = next((item for item in products if item['id'] == request.form.get('product_id')), None)
+        if not state:
+            abort(404)
+        if (request.form.get('review_token') == state['token'] and
+                solution_review.record_decision(state, decision, reviewer)):
+            flash_msg(f"{state['name']} · {decisions[decision][0]}")
+            return redirect(url_for('projects', view='archived' if project['archived'] else 'active'), code=303)
+        error = '资料或评审记录已更新，请从项目中心重新打开评审。'
+    return render_template('solution_review.html', project=project, products=products,
+                           decisions=decisions, review_error=error), 409 if error else 200
 
 
 @app.route('/projects/create', methods=['POST'])
@@ -1156,8 +1188,13 @@ def project_proposal_download(pid):
     if r:
         return r
     project = load_project(pid)
+    selection = request.form.getlist('products')
     try:
-        stream = project_proposal.build(project, request.form.getlist('products'))
+        inputs = solution_review.proposal_inputs(pid, set(selection))
+        stream = project_proposal.build(project, selection)
+        if inputs != solution_review.proposal_inputs(pid, set(selection)):
+            raise ValueError('生成期间项目资料已更新，请重新生成方案。')
+        solution_review.record_proposal(inputs)
     except ValueError as exc:
         flash_msg(str(exc), 'warn')
         return redirect(url_for('project_detail', pid=pid, _anchor='proposal'), code=303)

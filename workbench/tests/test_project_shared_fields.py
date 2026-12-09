@@ -146,6 +146,35 @@ class ProjectSharedFieldsTests(unittest.TestCase):
         self.assertEqual(len(db.query('SELECT * FROM project_field_values WHERE field_key=?', ('project_name',))), 1)
         self.assertEqual(db.query('SELECT * FROM survey_field_values WHERE field_key=?', ('project_name',)), [])
 
+    def test_information_status_is_optional_multiselect_shared_and_round_trips(self):
+        keys = ('project_video_status', 'project_fire_status', 'project_energy_status')
+        expected = (
+            ['一次性建成', '多轮多品牌建成', '覆盖完全', '部分覆盖存在盲区', '有待完善'],
+            ['仅有国家规范要求的消防系统', '已经具备智慧消防系统', '已经接入城市消防远程监控系统'],
+            ['已有BA系统', '已有BMS系统', '已有IBMS系统', '正常使用', '带故障使用', '失效弃用'],
+        )
+        for product in ('safety_butler', 'fire_butler', 'device_butler', 'energy_butler', 'asset_butler'):
+            pp = repo.ensure_product(self.project['id'], product)
+            model = field_map(pp)
+            for key, options in zip(keys, expected):
+                with self.subTest(product=product, key=key):
+                    f = model[key]
+                    self.assertFalse(f['required'])
+                    self.assertEqual(f['type'], 'multiselect')
+                    self.assertEqual(f['value_scope'], 'project')
+                    self.assertEqual([o['value'] for o in f['options']], options)
+                    self.save(pp, key, [options[0], options[-1]])
+                    self.assertEqual(self.value(self.safety, key), [options[0], options[-1]])
+                    self.assertEqual(generate.build_context(pp['id'], product)['data'][key], [options[0], options[-1]])
+            html = self.client.get('/p/%s/review' % pp['id']).get_data(as_text=True)
+            for title in ('建设方式', '覆盖情况', '已有系统', '使用状态'):
+                self.assertIn('choice-option-group hint">' + title, html)
+            for key, options in zip(keys, expected):
+                self.assertIn('value="%s" checked' % options[-1], html)
+                self.save(pp, key, [])
+                self.assertEqual(self.value(self.safety, key), [])
+            self.assertFalse(any(i['field'] in keys for i in validate(pp['id'], product)[1]))
+
     def test_project_and_department_isolation_and_product_specific_answers(self):
         self.save(self.safety, 'project_name', '甲项目')
         self.save(self.safety, 'drawings', field_map('safety_butler')['drawings']['options'][0]['value'])

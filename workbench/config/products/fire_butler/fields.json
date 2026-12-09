@@ -1,5 +1,5 @@
 {
-  "template_version": "0.7.1",
+  "template_version": "0.7.2",
   "product_type": "fire_butler",
   "note": "2026-10-27按用户确认的消防管家-踏勘字段-20261023.xlsx更新。套餐单选；满12年及以上须提供对应主机维保维修记录；恒益与卫士报价独立记录；旧主机字段保留原编码并要求重新确认。 2026-11-05按人工审核稿同步三大部分及字段变更。",
   "packs": [
@@ -344,7 +344,10 @@
             "build_type",
             "land_area",
             "building_area",
-            "site_address"
+            "site_address",
+            "project_video_status",
+            "project_fire_status",
+            "project_energy_status"
           ]
         },
         {

@@ -326,7 +326,7 @@
       "type": "array",
       "required": false,
       "consumed_by": "templates/review.html, core/extract.py, core/extract.py::relevance_check",
-      "desc": "select / multiselect 的选项表。每项 {value, synonyms}；synonyms 是口语同义词，规则引擎与关联度检查都靠它。"
+      "desc": "select / multiselect 的选项表。每项 {value, synonyms}；synonyms 是口语同义词，规则引擎与关联度检查都靠它。可选 group 为选项分组标题，填写页按相邻同组展示，不限制多选数量，也不改变答案数组。"
     },
     {
       "key": "columns",

@@ -3,7 +3,7 @@
   "name": "项目基本情况",
   "scope": "common",
   "value_scope": "project",
-  "desc": "项目名称、来源、业态、规模、地址——全部「管家」类产品共用",
+  "desc": "项目名称、来源、业态、规模、地址及信息化建设现状——全部「管家」类产品共用",
   "groups": [
     {
       "key": "basic",
@@ -69,7 +69,10 @@
         },
         {
           "value": "渠道项目",
-          "synonyms": ["渠道", "渠道介绍"]
+          "synonyms": [
+            "渠道",
+            "渠道介绍"
+          ]
         },
         {
           "value": "重点项目",
@@ -281,6 +284,116 @@
           "大道",
           "工业园",
           "产业园"
+        ]
+      }
+    },
+    {
+      "key": "project_video_status",
+      "label": "项目信息化建设现状-视频监控现状",
+      "group": "basic",
+      "type": "multiselect",
+      "required": false,
+      "help": "选填，可多选；按现场实际情况选择，未了解时留空。",
+      "options": [
+        {
+          "value": "一次性建成",
+          "group": "建设方式"
+        },
+        {
+          "value": "多轮多品牌建成",
+          "group": "建设方式"
+        },
+        {
+          "value": "覆盖完全",
+          "group": "覆盖情况"
+        },
+        {
+          "value": "部分覆盖存在盲区",
+          "group": "覆盖情况"
+        },
+        {
+          "value": "有待完善",
+          "group": "覆盖情况"
+        }
+      ],
+      "ai_hint": "仅提取明确提到的视频监控现状，返回候选项数组；不同维度可同时选择，未提及留空，不根据其他系统的状态推断。",
+      "extract": {
+        "mode": "list",
+        "context_keywords": [
+          "视频监控",
+          "监控系统"
+        ]
+      }
+    },
+    {
+      "key": "project_fire_status",
+      "label": "项目信息化建设现状-消防系统现状",
+      "group": "basic",
+      "type": "multiselect",
+      "required": false,
+      "help": "选填，可多选；按现场实际情况选择，未了解时留空。",
+      "options": [
+        {
+          "value": "仅有国家规范要求的消防系统"
+        },
+        {
+          "value": "已经具备智慧消防系统"
+        },
+        {
+          "value": "已经接入城市消防远程监控系统"
+        }
+      ],
+      "ai_hint": "仅提取明确提到的消防系统现状，返回候选项数组；不同维度可同时选择，未提及留空，不根据其他系统的状态推断。",
+      "extract": {
+        "mode": "list",
+        "context_keywords": [
+          "消防系统",
+          "智慧消防",
+          "消防远程监控"
+        ]
+      }
+    },
+    {
+      "key": "project_energy_status",
+      "label": "项目信息化建设现状-能源管理现状",
+      "group": "basic",
+      "type": "multiselect",
+      "required": false,
+      "help": "选填，可多选；按现场实际情况选择，未了解时留空。",
+      "options": [
+        {
+          "value": "已有BA系统",
+          "group": "已有系统"
+        },
+        {
+          "value": "已有BMS系统",
+          "group": "已有系统"
+        },
+        {
+          "value": "已有IBMS系统",
+          "group": "已有系统"
+        },
+        {
+          "value": "正常使用",
+          "group": "使用状态"
+        },
+        {
+          "value": "带故障使用",
+          "group": "使用状态"
+        },
+        {
+          "value": "失效弃用",
+          "group": "使用状态"
+        }
+      ],
+      "ai_hint": "仅提取明确提到的能源管理现状，返回候选项数组；不同维度可同时选择，未提及留空，不根据其他系统的状态推断。",
+      "extract": {
+        "mode": "list",
+        "context_keywords": [
+          "能源管理",
+          "BA系统",
+          "BMS系统",
+          "IBMS系统"
         ]
       }
     }

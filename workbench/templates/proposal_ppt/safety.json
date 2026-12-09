@@ -1,5 +1,5 @@
 {
-  "templateVersion": "1.4.1",
+  "templateVersion": "1.7.0",
   "templateFile": "safety.pptx",
   "canvas": {
     "width": 1280,
@@ -20,9 +20,6 @@
     },
     {
       "slide": "project"
-    },
-    {
-      "slide": "project.smart_status"
     },
     {
       "slide": "architecture"
@@ -79,11 +76,6 @@
   },
   "slides": [
     {
-      "id": "guide",
-      "type": "guide",
-      "export": false
-    },
-    {
       "id": "cover",
       "type": "fixed",
       "fields": {
@@ -94,7 +86,10 @@
         "proposal.date": {
           "required": true
         }
-      }
+      },
+      "source": "总体类型页面.pptx / 1",
+      "sharedTemplate": "cover.pptx",
+      "dateFormat": "Asia/Shanghai YYYY.MM"
     },
     {
       "id": "project",
@@ -103,109 +98,62 @@
         "project.name": {
           "required": true
         },
-        "project.business_type": {
+        "overview.site_address": {
           "empty": "待确认"
         },
-        "project.address": {
+        "overview.business_type": {
           "empty": "待确认"
         },
-        "project.building_area_display": {
+        "overview.building_area": {
           "empty": "待确认"
         },
-        "project.basic_summary": {
-          "maxChars": 110,
+        "overview.project_owner": {
           "empty": "待确认"
-        }
-      },
-      "assets": {
-        "project.site_plan": {
-          "empty": "remove",
-          "shape": "asset.project.site_plan"
+        },
+        "overview.fee_mode": {
+          "empty": "待确认"
+        },
+        "overview.mgmt_scope": {
+          "empty": "待确认"
+        },
+        "overview.project_fire_status": {
+          "empty": "待确认"
+        },
+        "overview.video_construction": {
+          "empty": "待确认"
+        },
+        "overview.video_coverage": {
+          "empty": "待确认"
+        },
+        "overview.energy_systems": {
+          "empty": "待确认"
+        },
+        "overview.energy_usage": {
+          "empty": "待确认"
         }
       },
       "source": "总体类型页面.pptx / 4",
-      "contentRule": "仅项目基础事实，不包含需求与建设目标。"
-    },
-    {
-      "id": "project.smart_status",
-      "type": "fixed",
-      "title": "项目分析 | 智慧化建设现状",
-      "fields": {
-        "systems.monitor.current": {
-          "empty": "待确认"
-        },
-        "systems.monitor.issues": {
-          "empty": "待确认"
-        },
-        "systems.hvac.current": {
-          "empty": "待确认"
-        },
-        "systems.hvac.issues": {
-          "empty": "待确认"
-        },
-        "systems.lighting.current": {
-          "empty": "待确认"
-        },
-        "systems.lighting.issues": {
-          "empty": "待确认"
-        },
-        "systems.access.current": {
-          "empty": "待确认"
-        },
-        "systems.access.issues": {
-          "empty": "待确认"
-        },
-        "systems.parking.current": {
-          "empty": "待确认"
-        },
-        "systems.parking.issues": {
-          "empty": "待确认"
-        },
-        "systems.patrol.current": {
-          "empty": "待确认"
-        },
-        "systems.patrol.issues": {
-          "empty": "待确认"
-        },
-        "systems.fire_alarm.current": {
-          "empty": "待确认"
-        },
-        "systems.fire_alarm.issues": {
-          "empty": "待确认"
-        },
-        "systems.bas.current": {
-          "empty": "待确认"
-        },
-        "systems.bas.issues": {
-          "empty": "待确认"
-        },
-        "systems.property.current": {
-          "empty": "待确认"
-        },
-        "systems.property.issues": {
-          "empty": "待确认"
-        },
-        "systems.integration.current": {
-          "empty": "待确认"
-        },
-        "systems.integration.issues": {
-          "empty": "待确认"
-        },
-        "systems.metering.current": {
-          "empty": "待确认"
-        },
-        "systems.metering.issues": {
-          "empty": "待确认"
-        }
+      "contentRule": "项目名动态进入标题；空间、业务、信息化三组只显示项目绑定字段快照中的已保存且已确认值，未填或未确认维度显示待确认。",
+      "layout": "top_two_columns_bottom_three_status_rows",
+      "projectFields": {
+        "space": [
+          "site_address",
+          "business_type",
+          "building_area"
+        ],
+        "business": [
+          "project_owner",
+          "fee_mode",
+          "mgmt_scope"
+        ],
+        "status": [
+          "project_video_status",
+          "project_fire_status",
+          "project_energy_status"
+        ]
       },
-      "nativeEditableTable": true,
-      "tableColumns": [
-        "智能化系统",
-        "系统现状",
-        "主要问题"
-      ],
-      "source": "用户提供的智慧化整体情况及问题参考截图",
-      "contentRule": "由本项目已核对的系统现状填充；示例页采用参考项目内容并标注来源。"
+      "adapter": "services.project_overview",
+      "materializedInTemplate": true
     },
     {
       "id": "architecture",
@@ -583,5 +531,6 @@
   "packageIntegrity": {
     "masterAndLayoutIds": "装配完成后统一分配全局唯一编号，避免多个来源保留重复编号。",
     "nativePowerPointValidation": "PowerPoint 16.0 原生另存并关闭修复选项正常重开；样例24页，母版25页。"
-  }
+  },
+  "coverTemplateFile": "cover.pptx"
 }

@@ -1,11 +1,13 @@
 {
   "product_type": "energy_butler",
   "name": "能源管家",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "active",
   "short_desc": "空调冷站节能管理：准入判断、设备清单与运行现状调研。",
   "coverage": "可改造冷站及受控 VRV 的设备与运行基线。",
+  "proposal_ppt": {"scene": "energy"},
   "capabilities": [
+    "proposal_ppt",
     "text_input",
     "audio_asr",
     "field_extraction",

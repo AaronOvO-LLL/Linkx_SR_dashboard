@@ -1,5 +1,5 @@
 {
-  "template_version": "0.6.0",
+  "template_version": "0.6.1",
   "product_type": "energy_butler",
   "packs": [
     "common_project",
@@ -59,7 +59,10 @@
             "build_type",
             "land_area",
             "building_area",
-            "site_address"
+            "site_address",
+            "project_video_status",
+            "project_fire_status",
+            "project_energy_status"
           ]
         },
         {

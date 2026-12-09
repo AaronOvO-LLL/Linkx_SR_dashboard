@@ -81,16 +81,22 @@
       <span>更新：{{ p.updated_at }}</span>
       <span>创建者：{{ creator_label(p) }}</span>
       <span>{{ department_name(p.dept_key) }} · {{ '私密（创建者及管理员）' if p.visibility == 'private' else '分部共享' }}</span>
-      {% if p.products %}
-      <span>产品：{% for pp in p.products %}{{ product_name(pp.product_type) }}{% if not loop.last %}、{% endif %}{% endfor %}</span>
-      {% else %}
-      <span style="color:#b45309">尚未选择产品</span>
-      {% endif %}
     </div>
-    <div class="proj-prog">
-      <div class="bar" style="flex:1"><i style="width:{{ p.progress }}%"></i></div>
-      <span>{{ p.status_label }} {{ p.progress }}%</span>
-    </div>
+    {% for pp in p.products %}
+    <section class="product-progress" aria-label="{{ pp.name }}进度">
+      <div class="product-progress-title">
+        <b>{{ pp.name }}</b>
+        {% if pp.label %}<span class="tag {{ pp.color }}">{{ pp.label }}</span>{% endif %}
+      </div>
+      <ol class="product-stages{% if pp.approved %} approved{% endif %}" role="list">
+        {% for stage in stages %}
+        <li {% if loop.index0 == pp.stage %}class="current" aria-current="step"{% elif loop.index0 < pp.stage %}class="done"{% endif %}>{{ stage }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% else %}
+    <span class="hint">尚未选择产品</span>
+    {% endfor %}
     {% if p.deleted %}
       <div class="proj-alert">该项目已删除，恢复后即可继续使用。</div>
     {% endif %}
@@ -107,6 +113,12 @@
         <button class="btn danger sm" type="submit">彻底删除</button>
       </form>
       {% else %}
+      {% if p.products and user and user.role == 'dept_admin' and user.dept_key == p.dept_key %}
+      <form method="post" action="{{ url_for('project_solution_review', pid=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn ghost sm" type="submit">方案评审</button>
+      </form>
+      {% endif %}
       <form method="post" action="{{ url_for('project_copy', pid=p.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button class="btn gray sm" type="submit">复制</button>

@@ -1,12 +1,17 @@
 
-"""安全方案配置。项目事实、方案补充内容与原生母版分别处理。"""
+"""项目方案装配。项目事实、各产品内容与原生母版分别处理。"""
 
 from collections import OrderedDict
+from contextlib import ExitStack
+from copy import deepcopy
 from datetime import date
+from datetime import datetime, timedelta, timezone
 import json
+import math
 from pathlib import Path
 import re
 import struct
+import unicodedata
 from zipfile import ZipFile
 
 from lxml import etree as ET
@@ -22,6 +27,7 @@ PRODUCT_TYPE = 'safety_butler'
 MIME_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 TEMPLATE = Path(ROOT) / 'templates' / 'proposal_ppt' / 'safety.pptx'
 CONFIG = TEMPLATE.with_suffix('.json')
+COVER_TEMPLATE = TEMPLATE.parent / 'cover.pptx'
 ROWS_PER_SLIDE = 4
 MAX_ROWS = 90
 TEXT_LIMITS = {
@@ -39,7 +45,7 @@ TEXT_FIELDS = {
     'current': '安全管理现状', 'solution': '拟实施方案',
 }
 SECTIONS = {
-    'analysis': ('项目分析', ('project', 'project.smart_status')),
+    'analysis': ('项目分析', ('project',)),
     'delivery': ('落地实施', ('delivery',)),
 }
 SYSTEMS = (
@@ -66,6 +72,7 @@ def _algorithms(value):
 
 
 def defaults(pp, project):
+    from services import project_overview
     fields = field_map(pp)
     saved = repo.field_values(pp['id'])
 
@@ -117,6 +124,7 @@ def defaults(pp, project):
         'title': _clean(project['name']), 'business_type': display('business_type'),
         'address': display('site_address'), 'building_area': area,
         'overview': '', 'current': '；'.join(current), 'solution': '',
+        'project_features': project_overview.from_project(pp),
         'sections': list(SECTIONS), 'demo': True,
         'rows': rows or [dict.fromkeys((*ROW_KEYS, *DETAIL_KEYS), '')],
         'systems': {key: {'current': '；'.join(monitor) if key == 'monitor' else '', 'issues': ''}
@@ -183,6 +191,14 @@ def _architecture(root, products):
     from core.config import product_config
     scenes = [product_config(product)['proposal_ppt']['scene'] for product in products]
     tree = root.find('p:cSld/p:spTree', NS)
+    if 'energy' in scenes:
+        for part, text in (('title', '场景 3：能源管理'), ('product', '能源管家')):
+            shape = deepcopy(pptx.named_shape(root, f'scene.safety.{part}'))
+            metadata = shape.find('.//p:cNvPr', NS)
+            metadata.set('id', str(1 + max(int(node.get('id')) for node in root.findall('.//p:cNvPr', NS))))
+            metadata.set('name', f'scene.energy.{part}')
+            pptx.set_text(shape, text)
+            tree.append(shape)
     for shape in list(tree):
         name = pptx.shape_name(shape)
         if name.startswith('option.cockpit.') or (name.startswith('scene.') and name.split('.')[1] not in scenes):
@@ -218,17 +234,32 @@ def _location_values(row):
     }
 
 
+def _fit_cover(root):
+    """标题保持参考页的两段结构，长项目名先按半磅缩放，避免括号孤行。"""
+    shape = pptx.named_shape(root, 'field.cover.title')
+    width = int(shape.find('p:spPr/a:xfrm/a:ext', NS).get('cx')) - 182880
+    paragraphs = shape.findall('p:txBody/a:p', NS)
+    units = max(sum(1 if unicodedata.east_asian_width(c) in 'WF' else .6
+                    for c in pptx.text_of(p)) for p in paragraphs)
+    size = max(2000, min(3600, math.floor(width / 127 / max(units, 1) / 1.06 / 50) * 50))
+    for run in shape.findall('.//a:rPr', NS):
+        run.set('sz', str(size))
+
+
 def generate(draft):
-    """以兼容母版的稳定标识装配安全单产品方案，导出过程不改写踏勘数据。"""
+    """以稳定页面标识装配所选产品方案，导出过程不改写踏勘数据。"""
     with CONFIG.open(encoding='utf-8') as config_file:
         config = json.load(config_file)
     locations = _locations(draft['rows'])
     plan_rows = locations or [dict.fromkeys((*ROW_KEYS, *DETAIL_KEYS), '')]
     products = draft.get('products', [PRODUCT_TYPE])
+    from services import energy_proposal
+    energy = draft.get('energy')
     modules = [item for product in products for item in sorted(
         (item for item in config['slides'] if item.get('product') == product), key=lambda item: item['order'])]
     values = {
         'project.name': draft['title'], 'proposal.date': f'{date.today():%Y年%m月%d日} · 内部草稿',
+        'proposal.month': datetime.now(timezone(timedelta(hours=8))).strftime('%Y.%m'),
         'project.business_type': draft.get('business_type'), 'project.address': draft.get('address'),
         'project.building_area_display': draft.get('building_area'),
         'project.basic_summary': draft.get('overview'),
@@ -243,18 +274,32 @@ def generate(draft):
     if 'analysis' in draft['sections']:
         selected.extend(SECTIONS['analysis'][1])
     selected.append('architecture')
-    selected.extend(item['id'] for item in modules)
+    for product in products:
+        if product == energy_proposal.PRODUCT_TYPE:
+            if energy is None or not energy_proposal.enabled():
+                raise ValueError('能源方案数据或模板未就绪。')
+            selected.extend(energy_proposal.selected_slides(energy))
+        else:
+            selected.extend(item['id'] for item in modules if item['product'] == product)
     if 'delivery' in draft['sections']:
         selected.append('delivery')
     selected.append('close')
     extra_parts = {}
     slides = []
-    with ZipFile(TEMPLATE) as source:
+    with ExitStack() as stack:
+        source = stack.enter_context(ZipFile(TEMPLATE))
+        cover = stack.enter_context(ZipFile(COVER_TEMPLATE))
+        source = stack.enter_context(ZipFile(pptx.merge_template(source, cover, 'brand_')))
+        if energy_proposal.PRODUCT_TYPE in products:
+            addition = stack.enter_context(ZipFile(energy_proposal.TEMPLATE))
+            source = stack.enter_context(ZipFile(pptx.merge_template(source, addition, 'energy_')))
         index = pptx.slide_index(source)
 
         def load(key):
-            part = index[key]
+            part = index['brand.cover' if key == 'cover' else key]
             root = ET.fromstring(source.read(part))
+            if key == 'cover':
+                root.find('p:cSld', NS).set('name', 'cover')
             rels = ET.fromstring(source.read(pptx.rels_path(part)))
             for shape in list(root.find('p:cSld/p:spTree', NS)):
                 if pptx.shape_name(shape) == 'asset.project.site_plan':
@@ -263,11 +308,19 @@ def generate(draft):
 
         def append(part, root, rels, content):
             pptx.fill_tokens(root, content)
-            if key in ('cover', 'project', 'project.smart_status', 'security.plan', 'security.location', 'delivery'):
+            if key == 'cover':
+                _fit_cover(root)
+            elif key.startswith('energy.') or key in ('project', 'security.plan', 'security.location', 'delivery'):
                 pptx.fit_dynamic_text(root)
             slides.append((part, root, rels))
 
         for key in selected:
+            if key.startswith('energy.'):
+                part, root, rels = load(key)
+                pages = energy_proposal.equipment_pages(root, energy) if key == 'energy.equipment' else [root]
+                for page in pages:
+                    append(part, page, deepcopy(rels), {**values, **energy['values']})
+                continue
             if key == 'security.plan':
                 for offset in range(0, len(plan_rows), ROWS_PER_SLIDE):
                     part, root, rels = load(key)
@@ -299,6 +352,11 @@ def generate(draft):
                     append(part, root, rels, {**values, **_location_values(row)})
                 continue
             part, root, rels = load(key)
+            if key == 'project':
+                from services import project_overview
+                features = draft.get('project_features', dict(site_address=draft.get('address'),
+                    business_type=draft.get('business_type'), building_area=draft.get('building_area')))
+                project_overview.render(root, draft['title'], features)
             if key == 'architecture':
                 _architecture(root, products)
             if key == 'delivery':

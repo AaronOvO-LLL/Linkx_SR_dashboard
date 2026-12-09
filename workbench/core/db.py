@@ -43,6 +43,23 @@ CREATE TABLE IF NOT EXISTS project_products (
 );
 CREATE INDEX IF NOT EXISTS idx_pp_project ON project_products(project_id);
 
+CREATE TABLE IF NOT EXISTS solution_proposal_versions (
+    project_product_id TEXT PRIMARY KEY REFERENCES project_products(id) ON DELETE CASCADE,
+    version_id         TEXT NOT NULL,
+    input_digest       TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS solution_reviews (
+    id                 INTEGER PRIMARY KEY,
+    project_product_id TEXT NOT NULL REFERENCES project_products(id) ON DELETE CASCADE,
+    input_digest       TEXT NOT NULL,
+    proposal_version   TEXT NOT NULL,
+    decision           TEXT NOT NULL CHECK(decision IN ('approved', 'changes_requested', 'rejected')),
+    reviewer_id        TEXT NOT NULL,
+    reviewed_at        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_solution_reviews_pp ON solution_reviews(project_product_id, id DESC);
+
 CREATE TABLE IF NOT EXISTS survey_sources (
     id                  TEXT PRIMARY KEY,
     project_product_id  TEXT NOT NULL,

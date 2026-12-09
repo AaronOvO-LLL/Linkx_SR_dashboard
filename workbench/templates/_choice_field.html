@@ -4,6 +4,9 @@
   {% if f.type == 'multiselect' or choice.inline %}
   <div class="choice-options">
     {% for o in f.options %}
+    {% if o.get('group') and (loop.first or o.get('group') != loop.previtem.get('group')) %}
+    <span class="choice-option-group hint">{{ o.group }}</span>
+    {% endif %}
     <label class="chk {{ 'on' if o.value in choice.selected else '' }}">
       <input type="{{ 'checkbox' if f.type == 'multiselect' else 'radio' }}" name="choice-{{ f.key }}" value="{{ o.value }}" {% if o.value in choice.selected %}checked{% endif %}>{{ o.value }}
     </label>
